@@ -1,0 +1,22 @@
+.kitchen-scene{width:100%;height:auto;display:block}.kitchen-scene *{transform-box:view-box}
+.flicker{transform-box:fill-box!important;transform-origin:center bottom;animation:flicker .38s ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes flicker{to{transform:scale(.82,.6)}}
+.steam-lines path{animation:steam 2.4s ease-out infinite;animation-delay:var(--delay)}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translate(5px,-18px)}}
+.bubbles circle{fill:none;stroke:#fff1cf;stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:bubble 1.4s infinite;animation-delay:var(--delay)}
+@keyframes bubble{0%,100%{opacity:.1;transform:scale(.35)}65%{opacity:.9;transform:scale(1.15)}}
+.lid-motion{transform-origin:140px 144px;animation:lid 1.5s ease-in-out infinite}@keyframes lid{70%{transform:rotate(-1.5deg)}}
+.chop-motion{transform-origin:288px 135px;animation:chop .85s ease-in-out infinite}@keyframes chop{0%,100%{transform:rotate(11deg) translateY(-4px)}56%{transform:rotate(-2deg)}}
+.chopped,.fold-food,.bob,.serve-food{animation:bob 1.6s ease infinite alternate;animation-delay:var(--delay)}@keyframes bob{to{transform:translate(3px,-3px)}}
+.whisk-motion,.stir-motion,.fold-motion,.fork-motion,.twirl-motion{transform-origin:220px 144px;animation:stir 1.9s ease-in-out infinite alternate}
+.whisk-motion{animation-duration:.48s}.fork-motion{animation-name:fluff}.fold-motion{animation-name:fold}.twirl-motion{animation-name:twirl}
+@keyframes stir{from{transform:translateX(-11px) rotate(8deg)}to{transform:translateX(12px) rotate(-8deg)}}
+@keyframes fold{0%,100%{transform:translateX(-22px) rotate(-8deg)}65%{transform:translate(19px,-9px) rotate(12deg)}}
+@keyframes fluff{to{transform:translate(-9px,-15px) rotate(-12deg)}}
+@keyframes twirl{50%{transform:translate(4px,-12px) skewX(9deg) rotate(9deg)}}
+.toss-rig{transform-origin:330px 140px;animation:toss 1.85s ease infinite}@keyframes toss{35%{transform:rotate(6deg) translateY(-4px)}55%{transform:rotate(-3deg)}}
+.toss-food{animation:arc 1.85s ease infinite;animation-delay:var(--delay)}@keyframes arc{45%{transform:translate(-9px,-24px)}}
+.rain{animation:rain 1.4s ease-in infinite;animation-delay:var(--delay)}@keyframes rain{0%{opacity:0;transform:translate(-13px,-55px)}18%{opacity:1}90%,100%{transform:translate(0,0)}}
+.egg-pour,.drain-stream{animation:pour 2s infinite}@keyframes pour{0%,100%{opacity:.12}45%,70%{opacity:1}}
+.grate-motion{animation:grate .8s ease-in-out infinite alternate}@keyframes grate{to{transform:translate(10px,20px)}}
+@media(prefers-reduced-motion:reduce){.kitchen-scene *{animation:none!important}}

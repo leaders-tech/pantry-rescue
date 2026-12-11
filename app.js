@@ -1,79 +1,146 @@
-import { ingredients, ingredientName, matchRecipes, recipes } from './recipes.js';
-import { ingredientArt, dishArt } from './food-art.js';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js';
+import { extrasFor, unlockSuggestion } from './assets/kitchen/pantry.js';
+import { cookingSteps } from './assets/kitchen/guides.js';
+import { sceneArt } from './assets/kitchen/scenes.js';
 
-const selected = new Set();
-const ingredientGrid = document.querySelector('#ingredients');
-const recipeGrid = document.querySelector('#recipes');
-const dialog = document.querySelector('#recipe-dialog');
-const closeDialog = document.querySelector('#close-dialog');
-const clearButton = document.querySelector('#clear-selection');
-const statusIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.5V8m0 3h.01" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
-const checkIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="m4.5 8 2.2 2.2 4.8-4.8" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-document.querySelector('#hero-dish').innerHTML = dishArt('egg-fried-rice', true);
-ingredientGrid.innerHTML = ingredients.map(({ id, name }) => `<label class="ingredient-option" for="ingredient-${id}"><input type="checkbox" id="ingredient-${id}" name="ingredients" value="${id}">${ingredientArt(id)}<span>${name}</span></label>`).join('');
-
-function renderRecipes(announce = false) {
-  const matches = matchRecipes(selected);
-  const readyCount = matches.filter(recipe => recipe.ready).length;
-  document.querySelector('#selection-count').textContent = `${selected.size} / ${ingredients.length}`;
-  const readyBadge = document.querySelector('#ready-count');
-  readyBadge.textContent = `${readyCount} ready to cook`;
-  readyBadge.classList.toggle('has-ready', readyCount > 0);
-  document.querySelector('#results-description').textContent = !selected.size
-    ? 'Pick a few ingredients to find your match.'
-    : readyCount ? `You've got everything for ${readyCount === 1 ? 'one delicious meal' : `${readyCount} delicious meals`}.`
-    : 'A good meal is just an ingredient away.';
-  clearButton.disabled = selected.size === 0;
-  recipeGrid.innerHTML = matches.map(recipe => `<article class="recipe-card color-${recipe.color}${recipe.ready ? ' is-ready' : ''}" data-recipe="${recipe.id}">
-    <div class="recipe-art">${dishArt(recipe.id)}<span class="recipe-time"><span class="clock" aria-hidden="true"></span>${recipe.minutes} min</span></div>
-    <div class="recipe-body"><p class="recipe-status">${recipe.ready ? checkIcon : statusIcon}${recipe.ready ? 'Ready to cook' : `Missing ${recipe.missing.map(ingredientName).join(' & ').toLowerCase()}`}</p>
-    <h4>${recipe.name}</h4><p class="recipe-description">${recipe.description}</p>
-    <div class="ingredient-tags">${recipe.ingredients.map(id => `<span class="ingredient-tag${selected.has(id) ? ' owned' : ''}">${selected.has(id) ? '<span aria-hidden="true">✓</span>' : ''}${ingredientName(id)}</span>`).join('')}</div>
-    <button class="recipe-action" type="button" data-open-recipe="${recipe.id}" aria-label="View recipe: ${recipe.name}">View recipe<span class="open-icon" aria-hidden="true">+</span></button></div></article>`).join('');
-  if (announce) document.querySelector('#results-announcement').textContent = `${selected.size} ingredient${selected.size === 1 ? '' : 's'} selected. ${readyCount} of ${recipes.length} recipes ready to cook.`;
+const $ = selector => document.querySelector(selector);
+const known = new Set(ingredients.map(i => i.id));
+const storageKey = 'pantri.pantry.v1';
+function loadPantry() {
+  try {
+    const value = JSON.parse(localStorage.getItem(storageKey));
+    return new Set(Array.isArray(value) ? value.filter(id => known.has(id)) : []);
+  } catch { return new Set(); }
+}
+const selected = loadPantry();
+const categories = [...new Set(ingredients.map(i => i.category))];
+const pantry = $('#ingredients');
+pantry.innerHTML = categories.map((name, i) => `<details ${i === 0 ? 'open' : ''}><summary>${name}<span></span></summary><div class="checklist">${ingredients.filter(item => item.category === name).map(item =>
+  `<label><input type="checkbox" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.name}</label>`).join('')}</div></details>`).join('');
+const groups = [...pantry.querySelectorAll('details')];
+let previousOpen;
+function filterPantry() {
+  const query = $('#query').value.trim().toLowerCase();
+  const only = $('#selected-only').checked;
+  const filtering = Boolean(query || only);
+  if (filtering && !previousOpen) previousOpen = groups.map(group => group.open);
+  groups.forEach((group, i) => {
+    let count = 0, visible = 0;
+    for (const label of group.querySelectorAll('label')) {
+      const owned = label.firstElementChild.checked;
+      if (owned) count++;
+      label.hidden = (only && !owned) || !label.textContent.toLowerCase().includes(query);
+      if (!label.hidden) visible++;
+    }
+    group.querySelector('summary span').textContent = String(count);
+    group.hidden = visible === 0;
+    if (filtering) group.open = visible > 0;
+    else if (previousOpen) group.open = previousOpen[i];
+  });
+  if (!filtering) previousOpen = undefined;
+  $('#no-ingredients').hidden = groups.some(group => !group.hidden);
 }
 
-ingredientGrid.addEventListener('change', event => {
-  if (!(event.target instanceof HTMLInputElement)) return;
-  if (event.target.checked) selected.add(event.target.value);
-  else selected.delete(event.target.value);
-  renderRecipes(true);
-});
-
-clearButton.addEventListener('click', () => {
+const photo = (recipe, lazy = false) => `<img class="food-photo" src="./assets/photos/${recipe.id}.jpg" alt="${recipe.shortName}" ${lazy ? 'loading="lazy"' : ''}>`;
+const status = recipe => recipe.ready ? '✓ Ready to cook' : 'Missing ' + recipe.missing.map(ingredientName).join(' & ').toLowerCase();
+function render(announce = false) {
+  const matches = matchRecipes(selected);
+  const ready = matches.filter(r => r.ready).length;
+  $('#selection-count').textContent = selected.size + ' selected';
+  $('#clear').disabled = !selected.size;
+  $('#ready-count').textContent = ready + ' ready to cook';
+  const unlock = unlockSuggestion(matches);
+  $('#unlock').hidden = !unlock;
+  if (unlock) $('#unlock').innerHTML = `<strong>What can I unlock?</strong> Add <b>${ingredientName(unlock[0]).toLowerCase()}</b> to make ${unlock[1].join(' and ').toLowerCase()}.`;
+  $('#recipes').innerHTML = matches.map(recipe => {
+    const extras = extrasFor(recipe, selected);
+    return `<article data-recipe="${recipe.id}"><button type="button" class="card" data-open="${recipe.id}" aria-label="View recipe: ${recipe.shortName}"><div class="image-box">${photo(recipe,true)}<span class="time">${recipe.minutes} min</span></div><div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small><h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}${extras.length?' · '+extras.length+' extras':''}</span><span class="view">View recipe <span aria-hidden="true">＋</span></span></div></button></article>`;
+  }).join('');
+  if (announce) $('#announcement').textContent = `${selected.size} selected. ${ready} recipes ready to cook.`;
+  filterPantry();
+}
+function changed() {
+  try { localStorage.setItem(storageKey, JSON.stringify([...selected])); } catch { /* Continue without storage. */ }
+  render(true);
+}
+pantry.onchange = event => {
+  const input = event.target;
+  if (input.checked) selected.add(input.value);
+  else selected.delete(input.value);
+  changed();
+};
+$('#query').oninput = filterPantry;
+$('#selected-only').onchange = filterPantry;
+$('#clear').onclick = () => {
   selected.clear();
-  ingredientGrid.querySelectorAll('input').forEach(input => { input.checked = false; });
-  // The clear button becomes disabled; place focus at the first ingredient.
-  ingredientGrid.querySelector('input').focus({ preventScroll: true });
-  renderRecipes(true);
-});
+  pantry.querySelectorAll('input').forEach(input => {input.checked=false;});
+  $('#query').value = ''; $('#selected-only').checked = false;
+  changed(); $('#query').focus();
+};
 
-recipeGrid.addEventListener('click', event => {
-  const button = event.target.closest('[data-open-recipe]');
-  if (!button) return;
-  const recipe = matchRecipes(selected).find(item => item.id === button.dataset.openRecipe);
-  document.querySelector('#dialog-content').innerHTML = `<div class="dialog-art color-${recipe.color}">${dishArt(recipe.id)}</div><div class="dialog-body">
-    <p class="eyebrow">A LITTLE SOMETHING DELICIOUS</p><h2 id="dialog-title">${recipe.name}</h2><p class="recipe-description">${recipe.description}</p>
-    <div class="dialog-meta"><span>${recipe.minutes} minutes</span><span aria-hidden="true">·</span><span>2 main ingredients</span><span aria-hidden="true">·</span><span>Serves 1–2</span></div>
-    <p class="recipe-status${recipe.ready ? ' is-ready' : ''}">${recipe.ready ? checkIcon : statusIcon}${recipe.ready ? 'Your pantry has everything you need.' : `Still needed: ${recipe.missing.map(ingredientName).join(' and ').toLowerCase()}.`}</p>
-    <h3>What you'll need</h3><ul class="amount-list">${recipe.amounts.map((amount,index) => `<li>${amount}<span class="dialog-ingredient-state${selected.has(recipe.ingredients[index]) ? ' owned' : ''}">${selected.has(recipe.ingredients[index]) ? '✓ In your pantry' : 'Missing'}</span></li>`).join('')}</ul>
-    <p class="optional-note">Water as needed. Oil, salt, pepper, and any extra seasonings are optional and aren't counted in your pantry match.</p>
-    <h3>Let's make it</h3><ol class="method">${recipe.steps.map(step => `<li><span>${step}</span></li>`).join('')}</ol>
-    <p class="recipe-tip"><strong>A little kitchen tip</strong><br>${recipe.tip}</p><button class="button dialog-done" type="button" data-close-dialog>Got it, let's cook</button></div>`;
-  dialog.showModal();
-  document.body.style.overflow = 'hidden';
-  closeDialog.focus({ preventScroll: true });
-});
-
-function dismissDialog() { dialog.close(); }
-closeDialog.addEventListener('click', dismissDialog);
-dialog.addEventListener('click', event => {
-  if (event.target.closest('[data-close-dialog]')) dismissDialog();
-  if (event.target === dialog) {
-    const bounds = dialog.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dismissDialog();
+const dialog = $('#recipe-dialog'), content = $('#dialog-content');
+let current, steps, stepIndex, tick, timerEnd;
+function stopTimer() { clearInterval(tick); tick = undefined; timerEnd = 0; }
+function formatTime(seconds) { return Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0'); }
+function updateTimer() {
+  const remaining = Math.max(0, Math.ceil((timerEnd - Date.now())/1000));
+  const btn = $('#timer');
+  if (btn) btn.textContent = remaining ? formatTime(remaining) + ' · Cancel timer' : 'Restart timer';
+  if (!remaining) { stopTimer(); $('#timer-status').textContent = 'Time is up. Check your food.'; }
+}
+function page(html, focus = true) {
+  stopTimer();
+  content.innerHTML = html;
+  dialog.scrollTop = 0;
+  if (focus) $('#dialog-title').focus({preventScroll:true});
+}
+function overview(focus = true) {
+  const extras = extrasFor(current, selected);
+  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">${current.minutes} minutes · Serves 1–2</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p class="status">${status(current)}</p><h3>Ingredients</h3><ul>${current.amounts.map(a=>'<li>'+a+'</li>').join('')}</ul>${extras.length?`<p><b>From your pantry</b><br>${extras.map(i=>i.name).join(', ')}</p>`:''}<p class="tip">${current.tip}</p><button class="primary" data-action="start">Got it, let’s cook</button></div>`,focus);
+}
+function showStep(index) {
+  stepIndex = index;
+  const step = steps[index];
+  page(`<div class="scene">${sceneArt(step.scene)}</div><div class="dialog-copy"><p class="kicker">${current.shortName} · Step ${index+1} of ${steps.length}</p><div class="progress" aria-hidden="true">${steps.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('')}</div><h2 tabindex="-1" id="dialog-title">${step.title}</h2><p>${step.text}</p>${step.extras.map(e=>`<p class="tip"><b>${e.names.join(', ')}</b><br>${e.instruction}</p>`).join('')}<div class="tools"><button class="quiet" data-action="replay">↻ Replay step</button>${step.seconds?`<button class="quiet" id="timer" data-action="timer">Start ${formatTime(step.seconds)} timer</button>`:''}</div><span id="timer-status" role="status"></span><div class="actions"><button class="quiet" data-action="back">Back</button><button class="primary" data-action="next">${index===steps.length-1?'Finish cooking':'Next step'}</button></div></div>`);
+}
+function finish() {
+  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">Ready to serve</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p>Your meal is ready. Enjoy it while it’s warm.</p><div class="actions"><button class="quiet" data-action="last">Back to last step</button><button class="primary" data-action="return">Return to pantry</button></div></div>`);
+}
+$('#recipes').onclick = event => {
+  const id = event.target.closest('[data-open]')?.dataset.open;
+  if (!id) return;
+  current = matchRecipes(selected).find(r=>r.id===id);
+  steps = cookingSteps(current, selected);
+  overview(false); dialog.showModal(); document.body.classList.add('modal-open');
+};
+content.onclick = event => {
+  const action = event.target.closest('[data-action]')?.dataset.action;
+  switch (action) {
+    case 'start': showStep(0); break;
+    case 'last': showStep(steps.length-1); break;
+    case 'back': stepIndex ? showStep(stepIndex-1) : overview(); break;
+    case 'next': stepIndex < steps.length-1 ? showStep(stepIndex+1) : finish(); break;
+    case 'return': dialog.close(); $('#query').focus(); break;
+    case 'replay': content.querySelector('.scene').innerHTML = sceneArt(steps[stepIndex].scene); break;
+    case 'timer':
+      $('#timer-status').textContent='';
+      if (tick) { stopTimer(); $('#timer').textContent='Start '+formatTime(steps[stepIndex].seconds)+' timer'; }
+      else { timerEnd=Date.now()+steps[stepIndex].seconds*1000; tick=setInterval(updateTimer,250); updateTimer(); }
+      break;
   }
-});
-dialog.addEventListener('close', () => { document.body.style.overflow = ''; });
-renderRecipes();
+};
+$('#close').onclick = () => dialog.close();
+dialog.onclose = () => {stopTimer();document.body.classList.remove('modal-open');};
+
+const film = $('#film');
+film.querySelector('.effects').innerHTML = `<div class="swirl-stage">${Array.from({length:12},(_,i)=>`<div class="orbit" style="--phase:${i*57}deg;--delay:${i*.038}s;--height:${i%4*11}px"><img src="./assets/photos/${i%4?'grains':'egg'}.png" alt=""></div>`).join('')}<div class="hero-pan">${sceneArt('fried', 'intro')}</div></div>`;
+function playHero() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  film.classList.remove('playing');
+  void film.offsetWidth;
+  film.classList.add('playing');
+}
+$('#replay-hero').onclick = playHero;
+const movieImages = [...film.querySelectorAll('img')];
+Promise.all(movieImages.map(img => img.decode().catch(()=>{}))).then(playHero);
+render();

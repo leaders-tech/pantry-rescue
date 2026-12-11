@@ -26,17 +26,19 @@ The build produces `dist/` containing only public website files. Serve the produ
 ## What's inside
 
 - HTML, responsive CSS, and browser JavaScript; no database, sign-in, external API, or paid service.
-- Original leaf-and-bowl SVG logo, favicon, ingredient illustrations, and recipe artwork. No remote asset dependencies.
+- Original leaf-and-bowl logo, six locally hosted photorealistic AI-generated meal images, and a replayable ingredient swirl.
 - Six recipes: egg fried rice, tomato scrambled eggs, tomato rice, cheesy pasta, garlic pasta, and tomato pasta.
 - Each recipe requires only its two named main ingredients. Water, oil, salt, and other seasonings do not affect matching; oil and seasonings are optional.
 - Matches sort by fewest missing ingredients, keeping the original recipe order for ties.
 - Accessible ingredient controls, live result announcements, keyboard-friendly native recipe dialogs, and reduced-motion support.
 
+The searchable pantry contains 77 ingredients in six categories. Extras customize the cooking steps, and the unlock suggestion shows which single ingredient would complete the most meals. Selections are saved in this browser. Each dish has a four-step animated guide, replay and reduced-motion support. Timed steps offer an optional countdown.
+
 ## School quick check
 
 1. Select **Eggs** and **Rice**. Golden egg fried rice is ready.
 2. Deselect **Rice**. That recipe now lists only **rice** as missing.
-3. Select all six ingredients. All six recipes are ready.
+3. Select all six recipe essentials. All six recipes are ready.
 4. Clear the selection. Each recipe lists its two missing ingredients.
 
 ## Deployment

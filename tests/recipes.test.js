@@ -29,7 +29,7 @@ test('empty pantry shows everything missing and a full pantry makes all recipes 
 
 test('all 64 pantry combinations match exactly and sort by missing count with stable ties', () => {
   for (let mask = 0; mask < 64; mask++) {
-    const selected = ingredients.filter((_, i) => mask & (1 << i)).map(item => item.id);
+    const selected = ingredients.filter(item => item.category === 'Recipe essentials').filter((_, i) => mask & (1 << i)).map(item => item.id);
     const matches = matchRecipes(selected);
     assert.equal(matches.length, 6);
     for (let i = 0; i < matches.length; i++) {
@@ -51,4 +51,23 @@ test('matching does not mutate recipes and ignores unknown or repeated ingredien
   assert.deepEqual(matchRecipes(selected), matchRecipes(['rice', 'eggs']));
   assert.deepEqual(selected, ['rice', 'eggs', 'eggs', 'unknown']);
   assert.equal(JSON.stringify(recipes), before);
+});
+
+test('every extra belongs to a cooking step and never replaces an essential', async () => {
+  const { cookingSteps } = await import('../assets/kitchen/guides.js');
+  const { unlockSuggestion } = await import('../assets/kitchen/pantry.js');
+  const allExtras = ingredients.filter(i => i.dishes);
+  assert.ok(ingredients.length >= 60);
+  assert.equal(new Set(ingredients.map(i => i.id)).size, ingredients.length);
+  for (const extra of allExtras) {
+    const chosen = new Set([extra.id]);
+    assert.ok(matchRecipes(chosen).every(r => r.missing.length === 2));
+    for (const id of extra.dishes) {
+      const steps = cookingSteps(recipes.find(r => r.id === id), chosen);
+      assert.ok(steps.some(s => s.extras.some(e => e.names.includes(extra.name))));
+    }
+  }
+  const [id, meals] = unlockSuggestion(matchRecipes(['eggs','tomatoes']));
+  assert.equal(id, 'rice');
+  assert.equal(meals.length, 2);
 });

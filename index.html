@@ -1,78 +1,35 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#214e36">
-    <meta name="description" content="A little pantry magic. Turn the ingredients you already have into a delicious dinner with Pantri's six simple recipes. No sign-up needed.">
-    <title>Pantri — Good food starts with what you've got.</title>
-    <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
-    <link rel="stylesheet" href="./styles.css">
-    <script type="module" src="./app.js"></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#pantry">Skip to ingredients</a>
-    <header class="site-header shell">
-      <a class="brand" href="#" aria-label="Pantri home"><img src="./assets/logo.svg" alt="" width="40" height="40"><span>pantri<span class="brand-dot">.</span></span></a>
-      <nav aria-label="Main navigation"><a class="nav-link" href="#how-it-works">How it works</a><a class="button button-small" href="#pantry">Open your pantry</a></nav>
-    </header>
-
-    <main>
-      <section class="hero shell" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="tiny-leaf" aria-hidden="true">✦</span> A LITTLE PANTRY MAGIC</p>
-          <h1 id="hero-title">Good food.<br>Already in<br><em>your kitchen.</em></h1>
-          <p class="hero-description">A few ingredients. A little inspiration. Turn what you have into something delicious.</p>
-          <a class="button hero-button" href="#pantry"><span aria-hidden="true">✦</span> Find my dinner</a>
-          <p class="hero-note"><span class="check-icon" aria-hidden="true">✓</span> No sign-up. No shopping trip. Just good food.</p>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-orbit"></div>
-          <div id="hero-dish" class="hero-dish"></div>
-          <div class="floating-label label-top"><span class="label-icon">✦</span><span>Less waste.<br><strong>More delicious.</strong></span></div>
-          <div class="floating-label label-bottom"><span class="check-bubble">✓</span><span>Dinner?<br><strong>You've got this.</strong></span></div>
-          <svg class="hero-spark spark-one" viewBox="0 0 40 40"><path d="M20 3Q20 20 37 20Q20 20 20 37Q20 20 3 20Q20 20 20 3" fill="currentColor"/></svg>
-          <svg class="hero-spark spark-two" viewBox="0 0 40 40"><path d="M20 3Q20 20 37 20Q20 20 20 37Q20 20 3 20Q20 20 20 3" fill="currentColor"/></svg>
-          <span class="hero-caption">a full plate starts with a little possibility</span>
-        </div>
-      </section>
-
-      <section class="steps-strip" id="how-it-works" aria-label="How Pantri works">
-        <div class="shell steps-inner">
-          <div><span class="step-icon" aria-hidden="true">✓</span><p><strong>Pick what you have</strong><span>A little pantry check.</span></p></div>
-          <span class="step-divider" aria-hidden="true"></span>
-          <div><span class="step-icon" aria-hidden="true">✦</span><p><strong>Find your match</strong><span>Six simple, feel-good recipes.</span></p></div>
-          <span class="step-divider" aria-hidden="true"></span>
-          <div><span class="step-icon" aria-hidden="true">♡</span><p><strong>Make something good</strong><span>Less waste. More happy plates.</span></p></div>
-        </div>
-      </section>
-
-      <section class="finder shell" id="pantry" aria-labelledby="finder-title">
-        <div class="section-heading"><div><p class="eyebrow">LET'S SEE WHAT'S COOKING</p><h2 id="finder-title">Small pantry. <em>Big possibilities.</em></h2></div><span class="collection-label">6 recipes, endless good evenings</span></div>
-        <div class="finder-layout">
-          <aside class="pantry-panel" aria-labelledby="pantry-heading">
-            <div class="panel-heading"><h3 id="pantry-heading">Your ingredients</h3><span id="selection-count" class="count-badge">0 / 6</span></div>
-            <p class="panel-description" id="ingredient-help">Tick what's in your kitchen. We'll take it from here.</p>
-            <fieldset aria-describedby="ingredient-help"><legend class="sr-only">Ingredients you have</legend><div class="ingredient-grid" id="ingredients"></div></fieldset>
-            <button type="button" class="clear-button" id="clear-selection" disabled>Clear selection</button>
-            <div class="pantry-tip"><span aria-hidden="true">✧</span><p><strong>A little goes a long way.</strong>Every recipe needs just two main ingredients. Seasonings are up to you.</p></div>
-          </aside>
-          <div class="results-panel">
-            <div class="results-heading"><div><h3>Your next good meal</h3><p id="results-description">Pick a few ingredients to find your match.</p></div><span id="ready-count" class="ready-count">0 ready to cook</span></div>
-            <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" id="results-announcement"></p>
-            <div class="recipe-grid" id="recipes"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="closing-note shell"><span class="closing-sprout" aria-hidden="true">✦</span><p>A good meal doesn't need a full fridge.<br><em>Just a fresh idea.</em></p><span class="closing-line" aria-hidden="true"></span></section>
-    </main>
-    <footer class="site-footer shell"><a class="brand footer-brand" href="#" aria-label="Pantri home"><img src="./assets/logo.svg" alt="" width="30" height="30"><span>pantri<span class="brand-dot">.</span></span></a><p>A little creativity. A little less food waste.</p><span>Made for everyday kitchens.</span></footer>
-
-    <dialog id="recipe-dialog" aria-labelledby="dialog-title">
-      <button type="button" class="dialog-close" id="close-dialog" aria-label="Close recipe">×</button>
-      <div id="dialog-content"></div>
-    </dialog>
-    <noscript><div class="noscript-note">Turn on JavaScript to select ingredients and discover your next meal.</div></noscript>
-  </body>
-</html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#214e36"><meta name="description" content="Find dinner in your pantry. Six two-ingredient recipes with guided cooking and a searchable ingredient checklist.">
+  <title>Pantri — Your pantry cookbook</title>
+  <link rel="icon" href="./assets/logo.svg"><link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assets/kitchen/motion.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a class="skip" href="#pantry">Skip to pantry</a>
+<header class="wrap"><a class="brand" href="#" aria-label="Pantri home"><img src="./assets/logo.svg" alt="">pantri<span>.</span></a>
+<nav><a href="#pantry">My pantry</a><a href="#cookbook">Cookbook</a></nav></header>
+<main>
+<section class="hero wrap" aria-labelledby="headline"><div class="intro">
+<p class="kicker">The pantry cookbook</p>
+<h1 id="headline">Good food.<br><em>Already in <br>your kitchen.</em></h1>
+<p>Choose what you have. Find a dinner for tonight, and cook it one step at a time.</p>
+<a class="primary" href="#pantry">Choose my ingredients</a>
+</div><figure class="feature"><div class="film" id="film"><img class="hero-photo" src="./assets/photos/egg-fried-rice.jpg" alt="Golden egg fried rice in a ceramic bowl"><div class="effects" aria-hidden="true"></div></div>
+<figcaption><div><small>From the cookbook</small><strong>Golden egg fried rice</strong></div><button id="replay-hero" class="quiet" type="button">↻ Replay</button></figcaption></figure></section>
+<div class="workbench wrap">
+<aside id="pantry"><div class="panel-top"><span class="kicker">Ingredient checklist</span><span id="selection-count"></span></div><h2>My pantry</h2>
+<p class="help">Choose the essentials, then add your extras.</p>
+<label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="Search ingredients" aria-label="Search ingredients"></label>
+<div class="filter-line"><label><input id="selected-only" type="checkbox"> Selected only</label><button id="clear" class="link-button">Clear all</button></div>
+<div id="ingredients"></div><p id="no-ingredients" hidden>No ingredients match this filter.</p>
+</aside>
+<section id="cookbook"><div class="book-head"><div><p class="kicker">Six two-ingredient meals</p><h2>Your cookbook</h2></div><span class="badge" id="ready-count"></span></div>
+<div id="unlock" hidden></div><p class="sr" id="announcement" role="status"></p><div id="recipes"></div></section>
+</div></main>
+<footer class="wrap"><a class="brand" href="#" aria-label="Pantri home"><img src="./assets/logo.svg" alt="">pantri<span>.</span></a><strong>Made by Taron.</strong></footer>
+<dialog id="recipe-dialog" aria-labelledby="dialog-title"><button id="close" type="button" aria-label="Close recipe">×</button><div id="dialog-content"></div></dialog>
+</body></html>

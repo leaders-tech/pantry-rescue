@@ -1,11 +1,5 @@
-export const ingredients = [
-  { id: 'eggs', name: 'Eggs' },
-  { id: 'rice', name: 'Rice' },
-  { id: 'tomatoes', name: 'Tomatoes' },
-  { id: 'pasta', name: 'Pasta' },
-  { id: 'cheese', name: 'Cheese' },
-  { id: 'garlic', name: 'Garlic' },
-];
+import { ingredients } from './assets/kitchen/pantry.js';
+export { ingredients };
 
 export const recipes = [
   {
