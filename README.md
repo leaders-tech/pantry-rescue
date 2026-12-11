@@ -1,0 +1,48 @@
+# Pantri
+
+**Good food. Already in your kitchen.**
+
+A responsive dinner finder for the Pantry Rescue school project. Tick ingredients you have and see what you can cook, or exactly what is missing. All six recipes and every feature work without signing in.
+
+## Run locally
+
+Requires Node.js 22 or later. No dependencies to install.
+
+```sh
+npm run dev
+```
+
+Open the printed URL, normally http://127.0.0.1:4173. Use an HTTP server rather than opening `index.html` directly, because the app uses JavaScript modules.
+
+```sh
+npm run check
+npm run build
+```
+
+The build produces `dist/` containing only public website files. Serve the production output with `SERVE_DIR=dist npm start`.
+
+## What's inside
+
+- HTML, responsive CSS, and browser JavaScript; no database, sign-in, external API, or paid service.
+- Original leaf-and-bowl SVG logo, favicon, ingredient illustrations, and recipe artwork. No remote asset dependencies.
+- Six recipes: egg fried rice, tomato scrambled eggs, tomato rice, cheesy pasta, garlic pasta, and tomato pasta.
+- Each recipe requires only its two named main ingredients. Water, oil, salt, and other seasonings do not affect matching; oil and seasonings are optional.
+- Matches sort by fewest missing ingredients, keeping the original recipe order for ties.
+- Accessible ingredient controls, live result announcements, keyboard-friendly native recipe dialogs, and reduced-motion support.
+
+## School quick check
+
+1. Select **Eggs** and **Rice**. Golden egg fried rice is ready.
+2. Deselect **Rice**. That recipe now lists only **rice** as missing.
+3. Select all six ingredients. All six recipes are ready.
+4. Clear the selection. Each recipe lists its two missing ingredients.
+
+## Deployment
+
+Source repository: https://github.com/leaders-tech/pantry-rescue
+
+The site can be hosted on GitHub Pages from `main`, root directory, using the included `.nojekyll` file. All asset paths are relative, supporting the `/pantry-rescue/` project path as well as a custom domain.
+
+For other static hosting, run `npm run build` and publish `dist/`. The school's intended custom domain is `pantry-rescue.tlfedu.tech`; it requires the school's DNS and hosting configuration before it can serve this project. Do not add a CNAME file until the domain is configured and ownership verified.
+
+The repository includes a check workflow that runs the matching tests and verifies the production build on pushes and pull requests.
