@@ -1,7 +1,9 @@
-import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=kitchen2';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=conveyor1';
 import { extrasFor, unlockSuggestion } from './assets/kitchen/pantry.js';
-import { cookingSteps } from './assets/kitchen/guides.js';
-import { sceneArt } from './assets/kitchen/scenes.js';
+import { cookingSteps } from './assets/kitchen/guides.js?v=conveyor1';
+import { sceneArt } from './assets/kitchen/scenes.js?v=conveyor1';
+
+import { mountConveyor } from './assets/kitchen/conveyor.js';
 
 const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));
@@ -106,12 +108,14 @@ function showStep(index) {
 function finish() {
   page(`${photo(current)}<div class="dialog-copy"><p class="kicker">Ready to serve</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p>Your meal is ready. Enjoy it while it’s warm.</p><div class="actions"><button class="quiet" data-action="last">Back to last step</button><button class="primary" data-action="return">Return to pantry</button></div></div>`);
 }
-$('#recipes').onclick = event => {
-  const id = event.target.closest('[data-open]')?.dataset.open;
-  if (!id) return;
+function openRecipe(id) {
   current = matchRecipes(selected).find(r=>r.id===id);
   steps = cookingSteps(current, selected);
   overview(false); dialog.showModal(); document.body.classList.add('modal-open');
+}
+$('#recipes').onclick = event => {
+  const id = event.target.closest('[data-open]')?.dataset.open;
+  if (id) openRecipe(id);
 };
 content.onclick = event => {
   const action = event.target.closest('[data-action]')?.dataset.action;
@@ -132,15 +136,5 @@ content.onclick = event => {
 $('#close').onclick = () => dialog.close();
 dialog.onclose = () => {stopTimer();document.body.classList.remove('modal-open');};
 
-const film = $('#film');
-film.querySelector('.effects').innerHTML = `<div class="swirl-stage">${Array.from({length:12},(_,i)=>`<div class="orbit" style="--phase:${i*57}deg;--delay:${i*.038}s;--height:${i%4*11}px"><img src="./assets/photos/${i%4?'grains':'egg'}.png" alt=""></div>`).join('')}<div class="hero-pan">${sceneArt('fried', 'intro')}</div></div>`;
-function playHero() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  film.classList.remove('playing');
-  void film.offsetWidth;
-  film.classList.add('playing');
-}
-$('#replay-hero').onclick = playHero;
-const movieImages = [...film.querySelectorAll('img')];
-Promise.all(movieImages.map(img => img.decode().catch(()=>{}))).then(playHero);
+mountConveyor($('.conveyor'), recipes, ingredientName, openRecipe);
 render();

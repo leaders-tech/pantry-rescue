@@ -11,9 +11,9 @@ test('school brief: eggs and rice are ready; unticking rice lists only rice', ()
   assert.deepEqual(missing.missing, ['rice']);
 });
 
-test('six built-in recipes each require two distinct, selectable ingredients', () => {
-  assert.equal(recipes.length, 6);
-  assert.equal(new Set(recipes.map(r => r.id)).size, 6);
+test('the six school meals and the bonus sushi recipe each require two distinct, selectable ingredients', () => {
+  assert.equal(recipes.length, 7);
+  assert.equal(new Set(recipes.map(r => r.id)).size, 7);
   for (const recipe of recipes) {
     assert.equal(new Set(recipe.ingredients).size, 2);
     assert.equal(recipe.amounts.length, 2);
@@ -24,14 +24,14 @@ test('six built-in recipes each require two distinct, selectable ingredients', (
 
 test('empty pantry shows everything missing and a full pantry makes all recipes ready', () => {
   assert.ok(matchRecipes([]).every(r => !r.ready && r.missing.length === 2));
-  assert.equal(matchRecipes(ingredients.map(i => i.id)).filter(r => r.ready).length, 6);
+  assert.equal(matchRecipes(ingredients.map(i => i.id)).filter(r => r.ready).length, 7);
 });
 
-test('all 64 pantry combinations match exactly and sort by missing count with stable ties', () => {
-  for (let mask = 0; mask < 64; mask++) {
+test('all 128 pantry combinations match exactly and sort by missing count with stable ties', () => {
+  for (let mask = 0; mask < 128; mask++) {
     const selected = ingredients.filter(item => item.category === 'Recipe essentials').filter((_, i) => mask & (1 << i)).map(item => item.id);
     const matches = matchRecipes(selected);
-    assert.equal(matches.length, 6);
+    assert.equal(matches.length, 7);
     for (let i = 0; i < matches.length; i++) {
       const recipe = matches[i];
       assert.deepEqual(recipe.missing, recipe.ingredients.filter(id => !selected.includes(id)));

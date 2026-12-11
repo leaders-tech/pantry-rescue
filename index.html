@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#214e36"><meta name="description" content="Find dinner in your pantry. Six two-ingredient recipes with guided cooking and a searchable ingredient checklist.">
+  <meta name="theme-color" content="#214e36"><meta name="description" content="Find dinner in your pantry. Seven two-ingredient recipes with guided cooking and a searchable ingredient checklist.">
   <title>Pantri — Your pantry cookbook</title>
-  <link rel="icon" href="./assets/logo.svg"><link rel="stylesheet" href="./styles.css?v=kitchen2">
-  <link rel="stylesheet" href="./assets/kitchen/motion.css">
-  <script type="module" src="./app.js?v=kitchen2"></script>
+  <link rel="icon" href="./assets/logo.svg"><link rel="stylesheet" href="./styles.css?v=conveyor1">
+  <link rel="stylesheet" href="./assets/kitchen/motion.css?v=conveyor1">
+  <script type="module" src="./app.js?v=conveyor1"></script>
 </head>
 <body>
 <a class="skip" href="#pantry">Skip to pantry</a>
@@ -18,8 +18,11 @@
 <h1 id="headline">Good food.<br><em>Already in <br>your kitchen.</em></h1>
 <p>Choose what you have. Find a dinner for tonight, and cook it one step at a time.</p>
 <a class="primary" href="#pantry">Choose my ingredients</a>
-</div><figure class="feature"><div class="film" id="film"><img class="hero-photo" src="./assets/photos/egg-fried-rice.jpg" alt="Golden egg fried rice in a ceramic bowl"><div class="effects" aria-hidden="true"></div></div>
-<figcaption><div><small>From the cookbook</small><strong>Golden egg fried rice</strong></div><button id="replay-hero" class="quiet" type="button">↻ Replay</button></figcaption></figure></section>
+</div><figure class="feature conveyor" aria-label="Recipe conveyor">
+<div class="belt-stage"><svg class="belt-track" viewBox="0 0 510 260" aria-hidden="true"></svg><div class="belt-plates"></div><span class="plate-chip" aria-hidden="true" hidden></span></div>
+<figcaption><div><small>On the recipe belt</small><strong class="plate-name"></strong><span class="plate-ingredients"></span></div><div class="belt-controls"><button type="button" data-prev aria-label="Previous dish">‹</button><button type="button" data-pause>Pause</button><button type="button" data-next aria-label="Next dish">›</button></div></figcaption>
+<div class="belt-foot"><span>Hover for ingredients · Drag to spin</span><button type="button" data-view class="link-button">Open recipe</button></div>
+</figure></section>
 <div class="workbench wrap">
 <aside id="pantry"><div class="panel-top"><span class="kicker">Ingredient checklist</span><span id="selection-count"></span></div><h2>My pantry</h2>
 <p class="help">Choose the essentials, then add your extras.</p>
@@ -27,7 +30,7 @@
 <div class="filter-line"><label><input id="selected-only" type="checkbox"> Selected only</label><button id="clear" class="link-button">Clear all</button></div>
 <div id="ingredients"></div><p id="no-ingredients" hidden>No ingredients match this filter.</p>
 </aside>
-<section id="cookbook"><div class="book-head"><div><p class="kicker">Six two-ingredient meals</p><h2>Your cookbook</h2></div><span class="badge" id="ready-count"></span></div>
+<section id="cookbook"><div class="book-head"><div><p class="kicker">Seven two-ingredient meals</p><h2>Your cookbook</h2></div><span class="badge" id="ready-count"></span></div>
 <div id="unlock" hidden></div><p class="sr" id="announcement" role="status"></p><div id="recipes"></div></section>
 </div></main>
 <footer class="wrap"><a class="brand" href="#" aria-label="Pantri home"><img src="./assets/logo.svg" alt="">pantri<span>.</span></a><strong>Made by Taron.</strong></footer>

@@ -2,6 +2,12 @@ import { extrasFor } from './pantry.js';
 
 // The artwork and the instruction advance together. Timers are optional, in seconds.
 const guides = {
+  'nori-rolls': [
+    ['Cook the sushi rice', 'lid', 'Rinse short-grain rice, then cook and rest it according to the packet. Fold in a splash of seasoned rice vinegar if available. Let it cool until comfortable to touch.'],
+    ['Spread on nori', 'nori-bed', 'Lay a sheet of nori shiny side down on a clean mat or parchment. With damp fingers, spread half the rice thinly over it. Leave a narrow strip at the far edge bare.'],
+    ['Roll and seal', 'nori-roll', 'Lift the near edge of the mat and roll the nori snugly around the rice. Keep the mat outside the roll. Dab the bare edge with water and press to seal. Repeat with the second sheet.'],
+    ['Slice into maki', 'nori-cut', 'Set each roll seam-side down. Dip a sharp knife in water, slice into bite-size pieces and serve.'],
+  ],
   'egg-fried-rice': [
     ['Steam the rice', 'lid', 'Cook the rice with water as directed on the packet. Drain and fluff. If you have freshly cooked rice, continue to the next step.'],
     ['Whisk the eggs', 'whisk', 'Crack the eggs into a bowl. Beat until the yolks and whites are evenly mixed.'],

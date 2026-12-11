@@ -38,6 +38,12 @@ function kitchen(action) {
   const pot = (fill,content,tool,heat) => vessel('pot',fill,content,tool,heat);
   const tomatoes = pieces('tomato',19), eggs = pieces('egg',26), rice = pieces('grain',65);
   switch(action) {
+    case 'nori-bed':
+      return board+'<path d="m153 136 120-7 32 27-128 8Z" fill="#334a3d"/>'+pieces('grain',42,'rain');
+    case 'nori-roll':
+      return board+'<g class="roll-motion"><path d="m158 133 117-6 10 24-118 8Z" fill="#354a3e"/><ellipse cx="166" cy="146" rx="12" ry="14" fill="#e6dab9" stroke="#304836" stroke-width="4"/><path d="m177 133 90-4" stroke="#85927a" stroke-width="3"/></g>';
+    case 'nori-cut':
+      return board+[0,1,2,3].map(i=>`<g transform="translate(${165+i*33} ${151-i*2})"><path d="M-13 0v9q12 11 26 0V0Z" fill="#354a3d"/><ellipse rx="13" ry="8" fill="#eee7d2" stroke="#394a3b" stroke-width="3"/></g>`).join('')+knife;
     case 'chop-red': case 'slice': return board+pieces(action==='slice'?'garlic':'tomato',13,'chopped')+knife;
     case 'whisk': return '<path d="M139 141h174q-10 57-87 57t-87-57Z" fill="#dba777"/><ellipse cx="226" cy="141" rx="87" ry="20" fill="#ffca57"/><g class="whisk-motion"><path d="m232 133 47-61" stroke="#754832" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#8c8068" stroke-width="2"><ellipse cx="221" cy="139" rx="20" ry="8" transform="rotate(-35 221 139)"/><path d="m208 149 28-23m-23 23 25-22"/></g></g>';
     case 'lid': case 'red-lid': return pot(action==='lid'?'#d7c299':'#ca6e42',rice+simmer,lid)+steam;

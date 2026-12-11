@@ -1,4 +1,4 @@
-import { ingredients } from './assets/kitchen/pantry.js';
+import { ingredients } from './assets/kitchen/pantry.js?v=conveyor1';
 export { ingredients };
 
 export const recipes = [
@@ -49,6 +49,14 @@ export const recipes = [
     amounts: ['150 g pasta', '3 medium tomatoes, chopped'],
     steps: ['Boil the pasta following the packet instructions. Save a cup of pasta water before draining.', 'Chop the tomatoes and place in a pan with a splash of water or a little oil.', 'Simmer for 8–10 minutes, stirring and gently crushing the tomatoes until saucy.', 'Add the pasta and a splash of pasta water. Toss until coated, season to taste, and serve.'],
     tip: 'The riper your tomatoes, the sweeter and richer your sauce will be.',
+  },
+  {
+    id: 'nori-rolls', name: 'Little nori rice rolls', shortName: 'Nori rice rolls',
+    description: 'Tender rice rolled into bite-size maki with crisp seaweed.',
+    ingredients: ['rice', 'nori'], minutes: 35, color: 'sage',
+    amounts: ['½ cup short-grain sushi rice', '2 sheets of roasted nori'],
+    steps: ['Cook the short-grain rice.', 'Spread the rice on nori.', 'Roll and seal.', 'Slice and serve.'],
+    tip: 'Short-grain rice holds its shape. Wet your fingers lightly before spreading it.',
   },
 ];
 

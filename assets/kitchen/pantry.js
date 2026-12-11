@@ -1,4 +1,4 @@
-const staples = ['Eggs', 'Rice', 'Tomatoes', 'Pasta', 'Cheese', 'Garlic'];
+const staples = ['Eggs', 'Rice', 'Tomatoes', 'Pasta', 'Cheese', 'Garlic', 'Nori'];
 export const ingredients = staples.map(name => ({
   id: name.toLowerCase(), name, category: 'Recipe essentials',
 }));
