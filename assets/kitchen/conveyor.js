@@ -51,6 +51,8 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   const chip = stage.querySelector('.plate-chip');
   const caption = root.querySelector('.plate-name'), list = root.querySelector('.plate-ingredients');
   const pause = root.querySelector('[data-pause]');
+  const view = root.querySelector('[data-view]');
+  let readyIds = new Set();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let offset = straight/2, hovered = null, focused = null, paused = motion.matches;
   let drag = null, momentum = 0, suppressed = false, front = 0, lastShown = -1;
@@ -83,6 +85,9 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
       caption.textContent=dishes[shown].shortName;
       list.textContent=names[shown];
       chip.textContent=names[shown];
+      const ready = readyIds.has(dishes[shown].id);
+      view.textContent = ready ? 'Start cooking' : 'Open recipe';
+      view.classList.toggle('ready-action', ready);
       lastShown=shown;
     }
   }
@@ -120,7 +125,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   });
   root.querySelector('[data-prev]').onclick=()=>browse(-1);
   root.querySelector('[data-next]').onclick=()=>browse(1);
-  root.querySelector('[data-view]').onclick=()=>openRecipe(dishes[hovered??focused??front].id);
+  view.onclick=()=>openRecipe(dishes[hovered??focused??front].id);
   pause.onclick=()=>{paused=!paused;refresh();};
   stage.onpointerdown=e=>{
     if(e.button!==0)return;
@@ -152,4 +157,17 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   document.querySelector('dialog').addEventListener('close',refresh);
   motion.addEventListener('change',()=>{paused=motion.matches;refresh();});
   refresh();
+  return function updateReadiness(currentReady, newlyReady) {
+    readyIds = currentReady;
+    plates.forEach((plate, i) => {
+      const dish = dishes[i];
+      const ready = readyIds.has(dish.id);
+      plate.classList.toggle('is-ready', ready);
+      if (!ready) plate.classList.remove('just-ready');
+      if (newlyReady.has(dish.id)) plate.classList.add('just-ready');
+      plate.setAttribute('aria-label', (ready ? 'Start cooking ' : 'View ') + dish.shortName + ': ' + names[i]);
+    });
+    lastShown = -1;
+    paint();
+  };
 }

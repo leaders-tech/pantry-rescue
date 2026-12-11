@@ -112,10 +112,6 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 
 /* The first viewport belongs to the featured dishes. */
 .menu-hero{min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:space-evenly;gap:24px;padding-block:clamp(24px,5vh,64px)}
-.belt-plate{width:18%}
-.pagination{justify-content:center;flex-wrap:wrap;gap:12px;padding:24px 0 0}
-.pagination span{font-size:13px;font-variant-numeric:tabular-nums}
-#recipes{grid-template-columns:repeat(2,minmax(0,1fr))}
 #recipe-dialog{inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:var(--canvas);overflow-y:auto}
 .cook-header{position:sticky;top:0;z-index:5;display:flex;gap:20px;align-items:center;justify-content:space-between;padding:12px max(20px,4vw);border-bottom:1px solid var(--line);background:var(--canvas)}
 .cook-header .brand{font-size:28px}.cook-header .brand img{width:31px}
@@ -157,4 +153,43 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
   .cook-photo img,.step-visual .kitchen-scene{max-height:32dvh;object-fit:contain}
   .cook-copy h2{margin:4px 0 16px}
   .step-timer{gap:9px;padding:12px}
+}
+
+/* Keep the text readable while the dish itself sits in shadow. */
+.card .food-photo,.porcelain img {filter:brightness(.52) saturate(.62)}
+.is-ready .food-photo,.is-ready .porcelain img {filter:none}
+.card.is-ready {border-color:#75a779;box-shadow:0 3px 14px #20573224}
+.card.is-ready .view,.belt-caption .ready-action {background:#215d37;color:#fff}
+.card.is-ready .view {margin-top:auto;align-self:start;gap:12px;padding:7px 12px;border-radius:20px}
+.card.is-ready .pair {margin-bottom:10px}
+.is-ready .porcelain {box-shadow:0 0 0 2px #87db92,0 5px 15px #23694380}
+.card .image-box::before,.card .image-box::after,.belt-plate::before {
+  content:"";position:absolute;pointer-events:none;opacity:0
+}
+/* The narrow overhead source fans into a cone with soft edges. */
+.card .image-box::after,.belt-plate::before {
+  inset:0;background:conic-gradient(from 147deg at 50% -9%,transparent 0deg,#65eaa82b 10deg,#93ffbd77 25deg,#d9ffca77 33deg,#93ffbd77 41deg,#65eaa82b 56deg,transparent 66deg);
+  mask-image:linear-gradient(to bottom,#000 5%,#000b 45%,transparent 100%);
+  transform-origin:50% 0
+}
+.card .image-box::before {
+  z-index:1;top:0;left:36%;width:28%;height:4px;
+  background:#dfffcc;border-radius:0 0 50% 50%;box-shadow:0 2px 9px 3px #8dfba9
+}
+.belt-plate::before {inset:-38% 0 25%;z-index:1}
+.is-ready .image-box::before,.is-ready .image-box::after,.belt-plate.is-ready::before {opacity:1}
+.card .time {z-index:2}
+@media(prefers-reduced-motion:no-preference){
+  .just-ready .image-box::after,.belt-plate.just-ready::before {animation:spotlight-open 1.15s ease-out both}
+  .just-ready .food-photo,.just-ready .porcelain img {animation:dish-illuminate .9s ease-out both}
+}
+@keyframes spotlight-open {
+  0% {opacity:0;transform:scaleX(.06)}
+  45% {opacity:1;transform:scaleX(1.13)}
+  100% {opacity:1;transform:scaleX(1)}
+}
+@keyframes dish-illuminate {
+  from {filter:brightness(.52) saturate(.62)}
+  58% {filter:brightness(1.1) saturate(1.04)}
+  to {filter:none}
 }

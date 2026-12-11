@@ -1,7 +1,7 @@
 import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=cookroom';
 import { unlockSuggestion } from './assets/kitchen/pantry.js?v=cookroom';
 import { startCooking } from './assets/kitchen/cookroom.js?v=cookroom';
-import { mountConveyor } from './assets/kitchen/conveyor.js?v=cookroom';
+import { mountConveyor } from './assets/kitchen/conveyor.js?v=spotlight';
 
 const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));
@@ -19,30 +19,40 @@ pantry.innerHTML = ingredients.map(({ id, name, icon }) =>
 ).join('');
 function focusPantry() { pantry.querySelector('input').focus(); }
 
-const pageSize = 4;
-let cookbookPage = 0;
+let readyIds = new Set();
 const status = recipe => recipe.ready ? '✓ Ready to cook' : 'Missing ' + recipe.missing.map(ingredientName).join(' & ').toLowerCase();
 function render(announce = false) {
   const matches = matchRecipes(selected);
-  const ready = matches.filter(r => r.ready).length;
+  const readyRecipes = matches.filter(recipe => recipe.ready);
+  const newlyReady = announce ? readyRecipes.filter(recipe => !readyIds.has(recipe.id)) : [];
+  const newlyReadyIds = new Set(newlyReady.map(recipe => recipe.id));
+  readyIds = new Set(readyRecipes.map(recipe => recipe.id));
+  updateConveyor(readyIds, newlyReadyIds);
   $('#selection-count').textContent = selected.size + ' selected';
   $('#clear').disabled = !selected.size;
-  $('#ready-count').textContent = ready + ' ready to cook';
+  $('#ready-count').textContent = readyIds.size + ' ready to cook';
   const unlock = unlockSuggestion(matches);
   $('#unlock').hidden = !unlock;
   if (unlock) $('#unlock').innerHTML = `<strong>What can I unlock?</strong> Add <b>${ingredientName(unlock[0]).toLowerCase()}</b> to make ${unlock[1].join(' and ').toLowerCase()}.`;
-  const pages = Math.ceil(matches.length / pageSize);
-  $('#prev-page').disabled = cookbookPage === 0;
-  $('#next-page').disabled = cookbookPage === pages - 1;
-  $('#page-count').textContent = 'Page ' + (cookbookPage + 1) + ' of ' + pages;
-  const start = cookbookPage * pageSize;
-  $('#recipes').innerHTML = matches.slice(start, start + pageSize).map(recipe => {
-    return `<article data-recipe="${recipe.id}"><button type="button" class="card" data-open="${recipe.id}" aria-label="View recipe: ${recipe.shortName}"><div class="image-box"><img class="food-photo" loading="lazy" decoding="async" src="./assets/photos/previews/${recipe.id}.webp" alt="${recipe.shortName}"><span class="time">${recipe.minutes} min</span></div><div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small><h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}</span><span class="view">View recipe <span aria-hidden="true">＋</span></span></div></button></article>`;
+  $('#recipes').innerHTML = matches.map(recipe => {
+    const action = recipe.ready ? 'Start cooking' : 'View recipe';
+    const light = newlyReadyIds.has(recipe.id) ? ' just-ready' : '';
+    return `<article data-recipe="${recipe.id}">
+      <button type="button" class="card ${recipe.ready ? 'is-ready' : ''}${light}" data-open="${recipe.id}" aria-label="${action}: ${recipe.shortName}">
+        <div class="image-box"><img class="food-photo" loading="lazy" decoding="async" src="./assets/photos/previews/${recipe.id}.webp" alt="">
+          <span class="time">${recipe.minutes} min</span></div>
+        <div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small>
+          <h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}</span>
+          <span class="view">${action}<span aria-hidden="true">${recipe.ready ? '→' : '＋'}</span></span></div>
+      </button></article>`;
   }).join('');
-  if (announce) $('#announcement').textContent = `${selected.size} selected. ${ready} recipes ready to cook.`;
+  if (announce) {
+    const names = newlyReady.map(recipe => recipe.shortName).join(', ');
+    $('#announcement').textContent = (names ? 'Ready to cook: ' + names + '. ' : '') +
+      selected.size + ' selected. ' + readyIds.size + ' recipes ready.';
+  }
 }
 function changed() {
-  cookbookPage = 0;
   try { localStorage.setItem(storageKey, JSON.stringify([...selected])); } catch { /* Continue without storage. */ }
   render(true);
 }
@@ -58,15 +68,6 @@ $('#clear').onclick = () => {
   changed(); focusPantry();
 };
 
-function changePage(direction) {
-  cookbookPage += direction;
-  render();
-  $('#recipes .card').focus({ preventScroll:true });
-  $('#cookbook').scrollIntoView({block:'start'});
-}
-$('#prev-page').onclick = () => changePage(-1);
-$('#next-page').onclick = () => changePage(1);
-
 function openRecipe(id) {
   const match = matchRecipes(selected).find(recipe => recipe.id === id);
   startCooking(match, status(match));
@@ -75,7 +76,6 @@ $('#recipes').onclick = event => {
   const id = event.target.closest('[data-open]')?.dataset.open;
   if (id) openRecipe(id);
 };
-const featured = ['california-rolls', 'cheese-pizza', 'tomato-eggs', 'apple-hand-pies', 'nori-rolls']
-  .map(id => recipes.find(recipe => recipe.id === id));
-mountConveyor($('.conveyor'), featured, ingredientName, openRecipe);
+const featured = recipes.filter(recipe => recipe.id !== 'egg-fried-rice' && recipe.id !== 'garlic-pasta');
+const updateConveyor = mountConveyor($('.conveyor'), featured, ingredientName, openRecipe);
 render();
