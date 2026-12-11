@@ -47,8 +47,13 @@ test('each selection gives the exact missing ingredients and stable recipe order
     for (const [i, recipe] of matches.entries()) {
       assert.deepEqual(recipe.missing, recipe.ingredients.filter(id => !selected.includes(id)));
       assert.equal(recipe.ready, recipe.missing.length === 0);
+      assert.equal(recipe.matchedCount, recipe.ingredients.filter(id => selected.includes(id)).length);
       if (i > 0) {
         const previous = matches[i - 1];
+        assert.ok(previous.ready || !recipe.ready);
+        if (previous.ready !== recipe.ready) continue;
+        assert.ok(previous.matchedCount >= recipe.matchedCount);
+        if (previous.matchedCount !== recipe.matchedCount) continue;
         assert.ok(previous.missing.length <= recipe.missing.length);
         if (previous.missing.length === recipe.missing.length) assert.ok(previous.index < recipe.index);
       }
@@ -79,4 +84,10 @@ test('use first promotes only ready recipes using the starred pantry ingredient'
   assert.deepEqual(starred.filter(r => !r.ready), original.filter(r => !r.ready));
   assert.deepEqual(matchRecipes(pantry, 'garlic'), original);
   assert.deepEqual(matchRecipes(pantry, null), original);
+});
+
+test('a dish with more checked ingredients moves above other ready dishes when its final ingredient is ticked', () => {
+  const pantry = ['rice', 'nori', 'avocado', 'crab'];
+  assert.deepEqual(matchRecipes(pantry).slice(0, 2).map(r => r.id), ['nori-rolls', 'california-rolls']);
+  assert.deepEqual(matchRecipes([...pantry, 'cucumber']).slice(0, 2).map(r => r.id), ['california-rolls', 'nori-rolls']);
 });

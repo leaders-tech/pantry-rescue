@@ -93,8 +93,15 @@ export function matchRecipes(selectedIngredients, priorityIngredient = null) {
     const missing = recipe.ingredients.filter(id => !selected.has(id));
     const ready = missing.length === 0;
     const useFirst = ready && recipe.ingredients.includes(priority);
-    return { ...recipe, missing, ready, useFirst, index };
-  }).sort((a, b) => a.missing.length - b.missing.length || Number(b.useFirst) - Number(a.useFirst) || a.index - b.index);
+    const matchedCount = recipe.ingredients.length - missing.length;
+    return { ...recipe, missing, matchedCount, ready, useFirst, index };
+  }).sort((a, b) =>
+    Number(b.ready) - Number(a.ready) ||
+    Number(b.useFirst) - Number(a.useFirst) ||
+    b.matchedCount - a.matchedCount ||
+    a.missing.length - b.missing.length ||
+    a.index - b.index
+  );
 }
 
 export function ingredientName(id) {

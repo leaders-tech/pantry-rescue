@@ -1,4 +1,4 @@
-import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=usefirst';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=mostmatched';
 import { unlockSuggestion } from './assets/kitchen/pantry.js?v=cookroom';
 import { startCooking } from './assets/kitchen/cookroom.js?v=cookroom';
 import { mountConveyor } from './assets/kitchen/conveyor.js?v=locks';
