@@ -47,6 +47,6 @@ Source repository: https://github.com/leaders-tech/pantry-rescue
 
 GitHub Pages is configured to publish from `main`, root directory, using the included `.nojekyll` file. Pushing changes to `main` triggers deployment. All asset paths are relative, supporting the `/pantry-rescue/` project path as well as a custom domain.
 
-For other static hosting, run `npm run build` and publish `dist/`. The school's intended custom domain is `pantry-rescue.tlfedu.tech`; it requires the school's DNS and hosting configuration before it can serve this project. Do not add a CNAME file until the domain is configured and ownership verified.
+The [school site](https://pantry-rescue.tlfedu.tech/) uses tlfpaas. Its GitHub integration builds the root Compose project and routes HTTPS to the `web` service on port 8080. The container serves the same static build as the cookbook. Check deployment status in the [school dashboard](https://deploy.tlfedu.tech/my/projects).
 
 The repository includes a check workflow that runs the matching tests and verifies the production build on pushes and pull requests.

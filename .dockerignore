@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!index.html
+!styles.css
+!app.js
+!recipes.js
+!food-art.js
+!assets/
+!assets/**
+!scripts/
+!scripts/build.mjs
