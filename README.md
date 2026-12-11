@@ -26,7 +26,7 @@ The build produces `dist/` containing only public website files. Serve the produ
 ## What's inside
 
 - HTML, responsive CSS, and browser JavaScript; no database, sign-in, external API, or paid service.
-- Original leaf-and-bowl logo, ten locally hosted AI-generated dish photos, and eight featured dishes on the conveyor. The conveyor and full cookbook load small WebP previews. Opening a recipe loads its full photograph.
+- Pantri wordmark with a leaf above the i, ten locally hosted AI-generated dish photos, and eight featured dishes on the conveyor. The conveyor and full cookbook load small WebP previews. Opening a recipe loads its full photograph.
 - The menu includes egg fried rice, tomato scrambled eggs, tomato rice, cheesy pasta, garlic pasta, tomato pasta, nori rice rolls, California rolls, cheese pizza and apple hand pies.
 - All ten recipes appear together. Ready dishes come first. Within each group, dishes using more checked ingredients rank higher, with fewer missing ingredients breaking ties. A starred ingredient takes priority among ready dishes. A lock marks dishes with missing ingredients in the cookbook and on the conveyor. Checking the last ingredient removes the lock and reveals the cooking action.
 - Accessible ingredient controls, live result announcements, keyboard-friendly native recipe dialogs, and reduced-motion support.

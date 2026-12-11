@@ -14,8 +14,8 @@ button:disabled{opacity:.5;cursor:default}img{display:block;max-width:100%}
 .skip:focus{width:auto;height:auto;clip-path:none;z-index:5;background:white;padding:12px}
 header,footer,.panel-top,.book-head,.actions,.filter-line,figcaption,.view{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header{height:84px;border-bottom:1px solid var(--line)}
-.brand{display:inline-flex;align-items:center;font-weight:750;font-size:34px;letter-spacing:-2px;line-height:1}
-.brand img{width:37px;margin-right:8px}.brand span{color:#d2874d}
+.brand{display:inline-flex;align-items:center}
+.brand img{width:126px;height:auto}
 nav{display:flex;align-items:center;gap:25px;font-size:14px;font-weight:600}
 nav a:hover,.link-button:hover{text-decoration:underline;text-underline-offset:4px}
 nav a:last-child{padding:9px 16px;border:1px solid #9fae9a;border-radius:20px}
@@ -67,7 +67,7 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 .progress{display:flex;gap:5px;margin:12px 0 18px}.progress i{height:4px;flex:1;background:#e6e9db;border-radius:4px}.progress .done{background:#6d8b53}
 @media(max-width:1050px){#recipes{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:calc(100% - 48px)}.workbench{gap:20px}}
 @media(max-width:730px){.hero{gap:20px}.workbench{grid-template-columns:220px minmax(0,1fr)}#pantry{padding:14px}.card-body{padding:10px}h3{font-size:20px}}
-@media(max-width:630px){.wrap{width:calc(100% - 32px)}header{height:67px}nav{gap:13px}.brand{font-size:29px}.brand img{width:33px}.hero{grid-template-columns:1fr;padding-block:28px 22px}.intro h1{font-size:52px;line-height:.98}.intro h1 em br{display:none}.intro h1 em br:after{content:' '}.intro>p:not(.kicker){font-size:16px}.feature figcaption{padding:12px 15px}.feature strong{font-size:22px}.workbench{grid-template-columns:1fr;padding-block:24px;gap:30px}#pantry{padding:18px}.checklist{grid-template-columns:1fr 1fr}.book-head h2{font-size:35px}#recipes{gap:11px}.time,.status{font-size:11px}footer{margin-top:12px}.dialog-copy{padding:20px}.kicker{font-size:10px}}
+@media(max-width:630px){.wrap{width:calc(100% - 32px)}header{height:67px}nav{gap:13px}.brand img{width:103px}.hero{grid-template-columns:1fr;padding-block:28px 22px}.intro h1{font-size:52px;line-height:.98}.intro h1 em br{display:none}.intro h1 em br:after{content:' '}.intro>p:not(.kicker){font-size:16px}.feature figcaption{padding:12px 15px}.feature strong{font-size:22px}.workbench{grid-template-columns:1fr;padding-block:24px;gap:30px}#pantry{padding:18px}.checklist{grid-template-columns:1fr 1fr}.book-head h2{font-size:35px}#recipes{gap:11px}.time,.status{font-size:11px}footer{margin-top:12px}.dialog-copy{padding:20px}.kicker{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-action=replay]{display:none!important}}
 
 .menu-hero {border-bottom:1px solid var(--line);padding-block:36px 20px}
@@ -116,7 +116,7 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 .menu-hero{min-height:calc(100svh - 84px);display:flex;flex-direction:column;justify-content:space-evenly;gap:24px;padding-block:clamp(24px,5vh,64px)}
 #recipe-dialog{inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:var(--canvas);overflow-y:auto}
 .cook-header{position:sticky;top:0;z-index:5;display:flex;gap:20px;align-items:center;justify-content:space-between;padding:12px max(20px,4vw);border-bottom:1px solid var(--line);background:var(--canvas)}
-.cook-header .brand{font-size:28px}.cook-header .brand img{width:31px}
+.cook-header .brand img{width:98px}
 #close{position:static;width:auto;height:auto;min-height:38px;border-radius:24px;padding:8px 14px;font:600 14px Arial,sans-serif}
 #clock-alert{color:var(--accent);font-size:14px;font-weight:600}
 #dialog-content{width:min(1440px,100%);min-height:calc(100dvh - 65px);margin:auto;padding:clamp(20px,4vw,70px);display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,95px)}
