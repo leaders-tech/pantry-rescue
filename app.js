@@ -1,4 +1,4 @@
-import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=kitchen2';
 import { extrasFor, unlockSuggestion } from './assets/kitchen/pantry.js';
 import { cookingSteps } from './assets/kitchen/guides.js';
 import { sceneArt } from './assets/kitchen/scenes.js';
