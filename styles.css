@@ -94,9 +94,9 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 .belt-track,.belt-plates {position:absolute;inset:0;width:100%;height:100%}
 .belt-track {filter:drop-shadow(0 7px 5px #48361522)}
 .belt-plate {position:absolute;display:grid;place-items:center;width:15.5%;aspect-ratio:1.55;border:0;padding:0;background:transparent;transform:translate(-50%,-50%) scale(var(--depth));border-radius:50%;touch-action:pan-y}
-.porcelain {display:block;width:100%;height:100%;border-radius:50%;padding:5%;background:linear-gradient(160deg,#fffef7,#e9e3ce);border:1px solid #fff9eb;box-shadow:0 3px 0 #b5af96,0 6px 6px #20281f66;transition:transform .18s,box-shadow .18s}
-.porcelain img {width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
-.lifted .porcelain {transform:translateY(-8%) scale(1.07);box-shadow:0 3px 0 #b5af96,0 9px 8px #20281f55}
+.belt-dish {position:relative;display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 3px 4px #17251e66;transition:transform .18s,box-shadow .18s}
+.belt-dish img {display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover;pointer-events:none}
+.lifted .belt-dish {transform:translateY(-8%) scale(1.07);box-shadow:0 8px 8px #17251e55}
 .plate-chip {position:absolute;z-index:350;transform:translate(-50%,-100%);background:var(--ink);color:white;border-radius:20px;padding:4px 10px;font-size:12px;width:max-content;max-width:min(270px,56vw);text-align:center;line-height:1.3;pointer-events:none}
 .plate-ingredients {display:block;font-size:14px;color:var(--muted);margin-top:5px}
 .belt-controls {display:flex;align-items:center;gap:4px}.belt-controls button {border:1px solid #bcc9b4;border-radius:20px;background:#fffdf5;height:36px;min-width:34px;padding:0 8px;font-size:15px}
@@ -166,8 +166,7 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
   background:#fffef6 url('./assets/lock.svg') center / 15px 15px no-repeat;
   border:1px solid #d5d4c7;box-shadow:0 1px 3px #31291626;pointer-events:none
 }
-.porcelain {position:relative}
-.porcelain .lock-badge {top:auto;bottom:2%;right:9%;width:22px;height:22px;background-size:13px}
+.belt-dish .lock-badge {top:auto;bottom:2%;right:9%;width:22px;height:22px;background-size:13px}
 
 .ingredient-star {flex:none;width:29px;height:34px;margin-right:2px;border:0;border-radius:6px;background:transparent;color:#535d47;font:24px/1 Arial,sans-serif}
 .ingredient-star:hover,.ingredient-star[aria-pressed=true] {background:#fff0c4;color:#795013}

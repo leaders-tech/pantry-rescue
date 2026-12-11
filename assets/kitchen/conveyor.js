@@ -38,15 +38,39 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   const names = dishes.map(d => d.ingredients.map(ingredientName).join(' + '));
   const stage = root.querySelector('.belt-stage');
   const wheel = stage.querySelector('.belt-plates');
-  stage.querySelector('.belt-track').innerHTML = `<defs><linearGradient id="belt-rim" x2="0%" y2="100%"><stop stop-color="#f6eee1"/><stop offset="1" stop-color="#ae9b7c"/></linearGradient></defs>
-    <path d="${rim(43)}" transform="translate(0 13)" fill="#b9ac91" stroke="#998e75"/>
-    <path d="${rim(43)}" fill="url(#belt-rim)" stroke="#d7ccb7"/>
-    <path d="${rim(38)}" fill="#466359"/>
-    <path class="seams" stroke="#29483d" stroke-width="2" fill="none"/>
-    <path d="${rim(-37)}" fill="#bbb59b" stroke="#dfd5ba" stroke-width="3"/>
-    <path d="${rim(-37)}" transform="translate(0 -5)" fill="#e8e5ce" stroke="#ddd9bf"/>
+  const casing = rim(43), runningSurface = rim(38), island = rim(-37);
+  stage.querySelector('.belt-track').innerHTML = `<defs>
+    <path id="belt-joints" class="seams" fill="none"/>
+    <pattern id="belt-grain" width="64" height="42" patternUnits="userSpaceOnUse">
+      <image href="./assets/kitchen/belt-grain.png" width="64" height="42" preserveAspectRatio="none"/>
+    </pattern>
+    <linearGradient id="belt-light" x2="16%" y2="100%">
+      <stop stop-color="#132620" stop-opacity=".42"/><stop offset=".25" stop-color="#d8e6d9" stop-opacity=".12"/>
+      <stop offset=".67" stop-color="#152a20" stop-opacity=".16"/><stop offset=".92" stop-color="#f2f3dd" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#14251d" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="belt-metal" x2="12%" y2="100%">
+      <stop stop-color="#8f9991"/><stop offset=".22" stop-color="#d3d7cb"/>
+      <stop offset=".54" stop-color="#adb5ac"/><stop offset=".78" stop-color="#d7dace"/><stop offset="1" stop-color="#949e96"/>
+    </linearGradient>
+    <linearGradient id="belt-side" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="192" y2="207">
+      <stop stop-color="#818c83"/><stop offset=".46" stop-color="#a1aaa0"/><stop offset="1" stop-color="#66746c"/>
+    </linearGradient>
+    <pattern id="brushed-lines" width="29" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 .6h18m2 0h9M4 2h13" stroke="#fafdef" stroke-width=".28" opacity=".34"/>
+    </pattern>
+  </defs>
+    <path d="${casing}" transform="translate(0 10)" fill="url(#belt-side)" stroke="#58675f" stroke-width=".65"/>
+    <path d="${casing}" fill="url(#belt-metal)" stroke="#a8b1a7" stroke-width=".7"/>
+    <path d="${runningSurface}" fill="url(#belt-grain)" stroke="#34453c"/>
+    <path d="${runningSurface}" fill="url(#belt-light)"/>
+    <use href="#belt-joints" stroke="#192e24" stroke-opacity=".68" stroke-width="1.15"/>
+    <use href="#belt-joints" transform="translate(.78 .1)" stroke-width=".45" stroke="#a5b6a4" opacity=".35"/>
+    <path d="${island}" fill="#68796d" stroke="#34483c" stroke-width="1.5"/>
+    <g transform="translate(0 -3.2)"><path d="${island}" fill="url(#belt-metal)" stroke="#bfc6ba" stroke-width=".7"/>
+      <path d="${island}" fill="url(#brushed-lines)"/></g>
     <image href="./assets/pantri-wordmark.webp" x="344" y="97" width="72" height="24"/>`;
-  wheel.innerHTML = dishes.map((d,i)=>`<button type="button" class="belt-plate" aria-label="View ${d.shortName}: ${names[i]}"><span class="porcelain"><img src="./assets/photos/previews/${d.id}.webp" alt="" draggable="false"><span class="lock-badge" aria-hidden="true"></span></span></button>`).join('');
+  wheel.innerHTML = dishes.map((d,i)=>`<button type="button" class="belt-plate" aria-label="View ${d.shortName}: ${names[i]}"><span class="belt-dish"><img src="./assets/photos/previews/${d.id}.webp" alt="" draggable="false"><span class="lock-badge" aria-hidden="true"></span></span></button>`).join('');
   const plates = [...wheel.children], seams = stage.querySelector('.seams');
   const chip = stage.querySelector('.plate-chip');
   const caption = root.querySelector('.plate-name'), list = root.querySelector('.plate-ingredients');
