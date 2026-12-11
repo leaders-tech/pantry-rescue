@@ -1,7 +1,7 @@
 import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=mostmatched';
 import { unlockSuggestion } from './assets/kitchen/pantry.js?v=cookroom';
 import { startCooking } from './assets/kitchen/cookroom.js?v=cookroom';
-import { mountConveyor } from './assets/kitchen/conveyor.js?v=beltgrain';
+import { mountConveyor } from './assets/kitchen/conveyor.js?v=autobelt';
 
 const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));

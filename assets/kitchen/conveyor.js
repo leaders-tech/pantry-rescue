@@ -74,11 +74,10 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   const plates = [...wheel.children], seams = stage.querySelector('.seams');
   const chip = stage.querySelector('.plate-chip');
   const caption = root.querySelector('.plate-name'), list = root.querySelector('.plate-ingredients');
-  const pause = root.querySelector('[data-pause]');
   const view = root.querySelector('[data-view]');
   let readyIds = new Set();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  let offset = straight/2, hovered = null, focused = null, paused = motion.matches;
+  let offset = straight/2, hovered = null, focused = null;
   let drag = null, momentum = 0, suppressed = false, front = 0, lastShown = -1;
   let visible = true, frame = 0, last = 0;
   function paint() {
@@ -116,8 +115,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     }
   }
   function moving() {
-    return visible && !document.hidden && !document.querySelector('dialog[open]') &&
-      !paused && !motion.matches && !drag && hovered===null && focused===null;
+    return visible && !document.hidden && !document.querySelector('dialog[open]') && !motion.matches;
   }
   function tick(now) {
     frame=0;
@@ -130,14 +128,11 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   }
   function refresh() {
     paint();
-    pause.textContent = paused ? 'Play' : 'Pause';
-    pause.setAttribute('aria-label',paused?'Play conveyor':'Pause conveyor');
-    pause.disabled=motion.matches;
     if (!moving()) {cancelAnimationFrame(frame);frame=0;last=0;}
     else if (!frame) frame=requestAnimationFrame(tick);
   }
   function browse(direction) {
-    hovered=null;focused=null;momentum=0;paused=true;
+    hovered=null;focused=null;momentum=0;
     offset=straight/2+(front+direction)*pitch;refresh();
   }
   plates.forEach((plate,i)=>{
@@ -150,11 +145,10 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   root.querySelector('[data-prev]').onclick=()=>browse(-1);
   root.querySelector('[data-next]').onclick=()=>browse(1);
   view.onclick=()=>openRecipe(dishes[hovered??focused??front].id);
-  pause.onclick=()=>{paused=!paused;refresh();};
   stage.onpointerdown=e=>{
     if(e.button!==0)return;
     suppressed=false; momentum=0;
-    drag={id:e.pointerId,x:e.clientX,lastX:e.clientX,time:e.timeStamp,velocity:0,offset,
+    drag={id:e.pointerId,x:e.clientX,lastX:e.clientX,time:e.timeStamp,velocity:0,
       direction:e.clientY-stage.getBoundingClientRect().top>stage.clientHeight*.55?-1:1};
     refresh();
   };
@@ -164,8 +158,9 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     if(!suppressed && Math.abs(dx)<6)return;
     if(!suppressed){stage.setPointerCapture(e.pointerId);suppressed=true;hovered=null;focused=null;}
     const factor=drag.direction*760/stage.clientWidth;
-    offset=drag.offset+dx*factor;
-    drag.velocity=(e.clientX-drag.lastX)*factor*1000/Math.max(8,e.timeStamp-drag.time);
+    const distance=(e.clientX-drag.lastX)*factor;
+    offset=wrap(offset+distance);
+    drag.velocity=distance*1000/Math.max(8,e.timeStamp-drag.time);
     drag.lastX=e.clientX;drag.time=e.timeStamp;paint();
   };
   function release(e) {
@@ -179,7 +174,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();}).observe(root);
   document.addEventListener('visibilitychange',refresh);
   document.querySelector('dialog').addEventListener('close',refresh);
-  motion.addEventListener('change',()=>{paused=motion.matches;refresh();});
+  motion.addEventListener('change',refresh);
   refresh();
   return function updateReadiness(currentReady) {
     readyIds = currentReady;
