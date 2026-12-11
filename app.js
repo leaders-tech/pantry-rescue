@@ -1,7 +1,7 @@
 import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=cookroom';
 import { unlockSuggestion } from './assets/kitchen/pantry.js?v=cookroom';
 import { startCooking } from './assets/kitchen/cookroom.js?v=cookroom';
-import { mountConveyor } from './assets/kitchen/conveyor.js?v=spotlight';
+import { mountConveyor } from './assets/kitchen/conveyor.js?v=locks';
 
 const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));
@@ -25,9 +25,8 @@ function render(announce = false) {
   const matches = matchRecipes(selected);
   const readyRecipes = matches.filter(recipe => recipe.ready);
   const newlyReady = announce ? readyRecipes.filter(recipe => !readyIds.has(recipe.id)) : [];
-  const newlyReadyIds = new Set(newlyReady.map(recipe => recipe.id));
   readyIds = new Set(readyRecipes.map(recipe => recipe.id));
-  updateConveyor(readyIds, newlyReadyIds);
+  updateConveyor(readyIds);
   $('#selection-count').textContent = selected.size + ' selected';
   $('#clear').disabled = !selected.size;
   $('#ready-count').textContent = readyIds.size + ' ready to cook';
@@ -36,10 +35,10 @@ function render(announce = false) {
   if (unlock) $('#unlock').innerHTML = `<strong>What can I unlock?</strong> Add <b>${ingredientName(unlock[0]).toLowerCase()}</b> to make ${unlock[1].join(' and ').toLowerCase()}.`;
   $('#recipes').innerHTML = matches.map(recipe => {
     const action = recipe.ready ? 'Start cooking' : 'View recipe';
-    const light = newlyReadyIds.has(recipe.id) ? ' just-ready' : '';
     return `<article data-recipe="${recipe.id}">
-      <button type="button" class="card ${recipe.ready ? 'is-ready' : ''}${light}" data-open="${recipe.id}" aria-label="${action}: ${recipe.shortName}">
+      <button type="button" class="card ${recipe.ready ? 'is-ready' : ''}" data-open="${recipe.id}" aria-label="${action}: ${recipe.shortName}" aria-description="${status(recipe)}">
         <div class="image-box"><img class="food-photo" loading="lazy" decoding="async" src="./assets/photos/previews/${recipe.id}.webp" alt="">
+          ${recipe.ready ? '' : '<span class="lock-badge" aria-hidden="true"></span>'}
           <span class="time">${recipe.minutes} min</span></div>
         <div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small>
           <h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}</span>

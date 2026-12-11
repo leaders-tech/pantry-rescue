@@ -155,41 +155,14 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
   .step-timer{gap:9px;padding:12px}
 }
 
-/* Keep the text readable while the dish itself sits in shadow. */
-.card .food-photo,.porcelain img {filter:brightness(.52) saturate(.62)}
-.is-ready .food-photo,.is-ready .porcelain img {filter:none}
-.card.is-ready {border-color:#75a779;box-shadow:0 3px 14px #20573224}
 .card.is-ready .view,.belt-caption .ready-action {background:#215d37;color:#fff}
 .card.is-ready .view {margin-top:auto;align-self:start;gap:12px;padding:7px 12px;border-radius:20px}
 .card.is-ready .pair {margin-bottom:10px}
-.is-ready .porcelain {box-shadow:0 0 0 2px #87db92,0 5px 15px #23694380}
-.card .image-box::before,.card .image-box::after,.belt-plate::before {
-  content:"";position:absolute;pointer-events:none;opacity:0
+
+.lock-badge {
+  position:absolute;right:9px;top:9px;width:25px;height:25px;border-radius:50%;
+  background:#fffef6 url('./assets/lock.svg') center / 15px 15px no-repeat;
+  border:1px solid #d5d4c7;box-shadow:0 1px 3px #31291626;pointer-events:none
 }
-/* The narrow overhead source fans into a cone with soft edges. */
-.card .image-box::after,.belt-plate::before {
-  inset:0;background:conic-gradient(from 147deg at 50% -9%,transparent 0deg,#65eaa82b 10deg,#93ffbd77 25deg,#d9ffca77 33deg,#93ffbd77 41deg,#65eaa82b 56deg,transparent 66deg);
-  mask-image:linear-gradient(to bottom,#000 5%,#000b 45%,transparent 100%);
-  transform-origin:50% 0
-}
-.card .image-box::before {
-  z-index:1;top:0;left:36%;width:28%;height:4px;
-  background:#dfffcc;border-radius:0 0 50% 50%;box-shadow:0 2px 9px 3px #8dfba9
-}
-.belt-plate::before {inset:-38% 0 25%;z-index:1}
-.is-ready .image-box::before,.is-ready .image-box::after,.belt-plate.is-ready::before {opacity:1}
-.card .time {z-index:2}
-@media(prefers-reduced-motion:no-preference){
-  .just-ready .image-box::after,.belt-plate.just-ready::before {animation:spotlight-open 1.15s ease-out both}
-  .just-ready .food-photo,.just-ready .porcelain img {animation:dish-illuminate .9s ease-out both}
-}
-@keyframes spotlight-open {
-  0% {opacity:0;transform:scaleX(.06)}
-  45% {opacity:1;transform:scaleX(1.13)}
-  100% {opacity:1;transform:scaleX(1)}
-}
-@keyframes dish-illuminate {
-  from {filter:brightness(.52) saturate(.62)}
-  58% {filter:brightness(1.1) saturate(1.04)}
-  to {filter:none}
-}
+.porcelain {position:relative}
+.porcelain .lock-badge {top:auto;bottom:2%;right:9%;width:22px;height:22px;background-size:13px}
