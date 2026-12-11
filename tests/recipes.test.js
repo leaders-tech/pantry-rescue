@@ -69,3 +69,14 @@ test('the unlock hint suggests the ingredient that completes the most meals', ()
   assert.equal(id, 'rice');
   assert.equal(meals.length, 2);
 });
+
+test('use first promotes only ready recipes using the starred pantry ingredient', () => {
+  const pantry = ['rice', 'eggs', 'tomatoes'];
+  const original = matchRecipes(pantry);
+  const starred = matchRecipes(pantry, 'tomatoes');
+  assert.deepEqual(starred.filter(r => r.ready).map(r => r.id), ['tomato-eggs', 'tomato-rice', 'egg-fried-rice']);
+  assert.deepEqual(starred.filter(r => r.useFirst).map(r => r.id), ['tomato-eggs', 'tomato-rice']);
+  assert.deepEqual(starred.filter(r => !r.ready), original.filter(r => !r.ready));
+  assert.deepEqual(matchRecipes(pantry, 'garlic'), original);
+  assert.deepEqual(matchRecipes(pantry, null), original);
+});

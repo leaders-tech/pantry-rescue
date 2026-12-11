@@ -79,10 +79,12 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 .belt-caption {display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;padding:0;min-height:64px}
 .plate-name {font:400 clamp(23px,2.4vw,36px)/1.1 Georgia,serif;letter-spacing:-.04em}
 #pantry h2 {font-size:clamp(23px,2.3vw,32px);margin:0}
-#ingredients {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:7px;margin:17px 0 12px}
-.ingredient-tick {display:flex;align-items:center;gap:6px;min-height:43px;padding:7px;border-radius:9px;border:1px solid var(--line);background:#fafaf3;font-size:13px;font-weight:600;line-height:1.15;cursor:pointer}
+#ingredients {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:7px;margin:17px 0 12px}
+.pantry-help {margin:8px 0;color:var(--muted);font-size:13px}
+.ingredient-row {display:flex;align-items:center;border:1px solid var(--line);background:#fafaf3;border-radius:9px}
+.ingredient-tick {flex:1;min-width:0;display:flex;align-items:center;gap:5px;min-height:43px;padding:5px;font-size:13px;font-weight:600;line-height:1.15;cursor:pointer}
 .ingredient-tick span {font-size:17px}
-.ingredient-tick:hover,.ingredient-tick:has(:checked) {background:#e8f0df;border-color:#96ab8b}
+.ingredient-row:hover,.ingredient-row:has(:checked) {background:#e8f0df;border-color:#96ab8b}
 .ingredient-tick:has(:focus-visible) {outline:2px solid var(--green)}
 .ingredient-tick input {width:14px;height:14px}
 #selection-count {font-size:12px;color:var(--muted)}
@@ -166,3 +168,8 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 }
 .porcelain {position:relative}
 .porcelain .lock-badge {top:auto;bottom:2%;right:9%;width:22px;height:22px;background-size:13px}
+
+.ingredient-star {flex:none;width:29px;height:34px;margin-right:2px;border:0;border-radius:6px;background:transparent;color:#535d47;font:24px/1 Arial,sans-serif}
+.ingredient-star:hover,.ingredient-star[aria-pressed=true] {background:#fff0c4;color:#795013}
+.ingredient-row:has([aria-pressed=true]) {border-color:#b08b43}
+#priority-note {margin:0 0 12px;padding:9px 13px;border-left:3px solid #bf9143;background:#fbf2da;color:#634b23;font-size:14px}

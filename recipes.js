@@ -86,12 +86,15 @@ export function portionAmounts(recipe, people) {
 }
 
 /** Matching has no side effects; order ties retain the original recipe order. */
-export function matchRecipes(selectedIngredients) {
+export function matchRecipes(selectedIngredients, priorityIngredient = null) {
   const selected = new Set(selectedIngredients);
+  const priority = selected.has(priorityIngredient) ? priorityIngredient : null;
   return recipes.map((recipe, index) => {
     const missing = recipe.ingredients.filter(id => !selected.has(id));
-    return { ...recipe, missing, ready: missing.length === 0, index };
-  }).sort((a, b) => a.missing.length - b.missing.length || a.index - b.index);
+    const ready = missing.length === 0;
+    const useFirst = ready && recipe.ingredients.includes(priority);
+    return { ...recipe, missing, ready, useFirst, index };
+  }).sort((a, b) => a.missing.length - b.missing.length || Number(b.useFirst) - Number(a.useFirst) || a.index - b.index);
 }
 
 export function ingredientName(id) {

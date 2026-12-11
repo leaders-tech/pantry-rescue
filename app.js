@@ -1,4 +1,4 @@
-import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=cookroom';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=usefirst';
 import { unlockSuggestion } from './assets/kitchen/pantry.js?v=cookroom';
 import { startCooking } from './assets/kitchen/cookroom.js?v=cookroom';
 import { mountConveyor } from './assets/kitchen/conveyor.js?v=locks';
@@ -7,22 +7,42 @@ const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));
 const storageKey = 'pantri.pantry.v1';
 function loadPantry() {
-  try {
-    const value = JSON.parse(localStorage.getItem(storageKey));
-    return new Set(Array.isArray(value) ? value.filter(id => known.has(id)) : []);
-  } catch { return new Set(); }
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* Start with an empty pantry. */ }
+  // Earlier versions stored only the list of checked ingredients.
+  const ids = Array.isArray(saved) ? saved : saved?.ingredients;
+  const selected = new Set(Array.isArray(ids) ? ids.filter(id => known.has(id)) : []);
+  return { selected, priority: selected.has(saved?.priority) ? saved.priority : null };
 }
-const selected = loadPantry();
+const savedPantry = loadPantry();
+const selected = savedPantry.selected;
+let priority = savedPantry.priority;
 const pantry = $('#ingredients');
 pantry.innerHTML = ingredients.map(({ id, name, icon }) =>
-  `<label class="ingredient-tick"><input type="checkbox" value="${id}" ${selected.has(id) ? 'checked' : ''}><span aria-hidden="true">${icon}</span>${name}</label>`
+  `<div class="ingredient-row"><label class="ingredient-tick"><input type="checkbox" value="${id}" ${selected.has(id) ? 'checked' : ''}><span aria-hidden="true">${icon}</span>${name}</label>
+    <button type="button" class="ingredient-star" data-star="${id}" aria-label="Use ${name.toLowerCase()} first" hidden></button></div>`
 ).join('');
 function focusPantry() { pantry.querySelector('input').focus(); }
 
 let readyIds = new Set();
 const status = recipe => recipe.ready ? '✓ Ready to cook' : 'Missing ' + recipe.missing.map(ingredientName).join(' & ').toLowerCase();
 function render(announce = false) {
-  const matches = matchRecipes(selected);
+  const matches = matchRecipes(selected, priority);
+  for (const star of pantry.querySelectorAll('[data-star]')) {
+    const id = star.dataset.star;
+    star.hidden = !selected.has(id);
+    star.setAttribute('aria-pressed', String(id === priority));
+    star.textContent = id === priority ? '★' : '☆';
+  }
+  const priorityNote = $('#priority-note');
+  priorityNote.hidden = !priority;
+  if (priority) {
+    const count = matches.filter(recipe => recipe.useFirst).length;
+    const name = ingredientName(priority).toLowerCase();
+    priorityNote.textContent = count
+      ? '★ Use ' + name + ' first · ' + count + (count === 1 ? ' ready recipe' : ' ready recipes')
+      : '★ Use ' + name + ' first · No ready recipes with ' + name + ' yet';
+  }
   const readyRecipes = matches.filter(recipe => recipe.ready);
   const newlyReady = announce ? readyRecipes.filter(recipe => !readyIds.has(recipe.id)) : [];
   readyIds = new Set(readyRecipes.map(recipe => recipe.id));
@@ -48,21 +68,31 @@ function render(announce = false) {
   if (announce) {
     const names = newlyReady.map(recipe => recipe.shortName).join(', ');
     $('#announcement').textContent = (names ? 'Ready to cook: ' + names + '. ' : '') +
-      selected.size + ' selected. ' + readyIds.size + ' recipes ready.';
+      selected.size + ' selected. ' + readyIds.size + ' recipes ready.' + (priority ? ' ' + priorityNote.textContent : '');
   }
 }
 function changed() {
-  try { localStorage.setItem(storageKey, JSON.stringify([...selected])); } catch { /* Continue without storage. */ }
+  try { localStorage.setItem(storageKey, JSON.stringify({ ingredients: [...selected], priority })); } catch { /* Continue without storage. */ }
   render(true);
 }
 pantry.onchange = event => {
   const input = event.target;
   if (input.checked) selected.add(input.value);
-  else selected.delete(input.value);
+  else {
+    selected.delete(input.value);
+    if (priority === input.value) priority = null;
+  }
+  changed();
+};
+pantry.onclick = event => {
+  const star = event.target.closest('[data-star]');
+  if (!star || !selected.has(star.dataset.star)) return;
+  priority = priority === star.dataset.star ? null : star.dataset.star;
   changed();
 };
 $('#clear').onclick = () => {
   selected.clear();
+  priority = null;
   pantry.querySelectorAll('input').forEach(input => {input.checked=false;});
   changed(); focusPantry();
 };
