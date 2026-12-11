@@ -4,7 +4,7 @@ import { cookingSteps } from '../assets/kitchen/guides.js';
 import { sceneArt } from '../assets/kitchen/scenes.js';
 import { unlockSuggestion } from '../assets/kitchen/pantry.js';
 import { existsSync } from 'node:fs';
-import { ingredients, recipes, matchRecipes } from '../recipes.js';
+import { ingredients, recipes, matchRecipes, portionAmounts } from '../recipes.js';
 
 test('school brief: eggs and rice are ready; unticking rice lists only rice', () => {
   const ready = matchRecipes(['eggs', 'rice']).find(r => r.id === 'egg-fried-rice');
@@ -22,7 +22,11 @@ test('all ten recipes have a photograph, matching ingredients and illustrated co
   assert.ok(ingredients.every(item => item.icon && item.name));
   assert.deepEqual(new Set(ingredients.map(i => i.id)), new Set(recipes.flatMap(r => r.ingredients)));
   for (const recipe of recipes) {
-    assert.equal(new Set(recipe.ingredients).size, recipe.amounts.length);
+    const single = portionAmounts(recipe, 1);
+    const group = portionAmounts(recipe, 3);
+    assert.deepEqual(single.map(a => a.id), recipe.ingredients);
+    assert.ok(single.every((a, i) => a.label && a.grams > 0 && group[i].grams === 3*a.grams));
+    assert.ok(existsSync(new URL('../assets/photos/previews/' + recipe.id + '.webp', import.meta.url)));
     assert.ok(existsSync(new URL('../assets/photos/' + recipe.id + '.jpg', import.meta.url)));
     const steps = cookingSteps(recipe);
     assert.equal(steps.length, 4);

@@ -46,7 +46,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     <path d="${rim(-37)}" fill="#bbb59b" stroke="#dfd5ba" stroke-width="3"/>
     <path d="${rim(-37)}" transform="translate(0 -5)" fill="#e8e5ce" stroke="#ddd9bf"/>
     <text x="380" y="112" text-anchor="middle" fill="#81856c" font-family="Georgia,serif" font-size="21" font-style="italic">pantri.</text>`;
-  wheel.innerHTML = dishes.map((d,i)=>`<button type="button" class="belt-plate" aria-label="View ${d.shortName}: ${names[i]}"><span class="porcelain"><img src="./assets/photos/${d.id}.jpg" alt="" draggable="false"></span></button>`).join('');
+  wheel.innerHTML = dishes.map((d,i)=>`<button type="button" class="belt-plate" aria-label="View ${d.shortName}: ${names[i]}"><span class="porcelain"><img src="./assets/photos/previews/${d.id}.webp" alt="" draggable="false"></span></button>`).join('');
   const plates = [...wheel.children], seams = stage.querySelector('.seams');
   const chip = stage.querySelector('.plate-chip');
   const caption = root.querySelector('.plate-name'), list = root.querySelector('.plate-ingredients');

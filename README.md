@@ -26,12 +26,12 @@ The build produces `dist/` containing only public website files. Serve the produ
 ## What's inside
 
 - HTML, responsive CSS, and browser JavaScript; no database, sign-in, external API, or paid service.
-- Original leaf-and-bowl logo, ten locally hosted photorealistic AI-generated meal images, and a rotating recipe conveyor with ingredient previews.
+- Original leaf-and-bowl logo, ten locally hosted AI-generated dish photos, and five featured dishes on the conveyor. The conveyor and paginated cookbook load small WebP previews. Opening a recipe loads its full photograph.
 - The menu includes egg fried rice, tomato scrambled eggs, tomato rice, cheesy pasta, garlic pasta, tomato pasta, nori rice rolls, California rolls, cheese pizza and apple hand pies.
 - Matches sort by fewest missing ingredients, keeping the original recipe order for ties.
 - Accessible ingredient controls, live result announcements, keyboard-friendly native recipe dialogs, and reduced-motion support.
 
-The pantry has 13 illustrated ingredient checkboxes. The unlock suggestion shows which single ingredient would complete the most meals. Selections are saved in this browser. Each dish has a four-step animated guide, replay and reduced-motion support. Timed steps offer an optional countdown.
+The pantry has 13 illustrated ingredient checkboxes. The unlock suggestion shows which single ingredient would complete the most meals. Selections are saved in this browser. Each dish opens full-screen. Choose 1–12 people to scale the ingredient weights in grams. Each of the four cooking steps has an animation, a photo toggle and an optional countdown that can be paused and resumed.
 
 ## School quick check
 
