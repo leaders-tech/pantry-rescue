@@ -2,6 +2,8 @@
 
 **Good food. Already in your kitchen.**
 
+**Live app:** https://leaders-tech.github.io/pantry-rescue/
+
 A responsive dinner finder for the Pantry Rescue school project. Tick ingredients you have and see what you can cook, or exactly what is missing. All six recipes and every feature work without signing in.
 
 ## Run locally
@@ -41,7 +43,7 @@ The build produces `dist/` containing only public website files. Serve the produ
 
 Source repository: https://github.com/leaders-tech/pantry-rescue
 
-The site can be hosted on GitHub Pages from `main`, root directory, using the included `.nojekyll` file. All asset paths are relative, supporting the `/pantry-rescue/` project path as well as a custom domain.
+GitHub Pages is configured to publish from `main`, root directory, using the included `.nojekyll` file. Pushing changes to `main` triggers deployment. All asset paths are relative, supporting the `/pantry-rescue/` project path as well as a custom domain.
 
 For other static hosting, run `npm run build` and publish `dist/`. The school's intended custom domain is `pantry-rescue.tlfedu.tech`; it requires the school's DNS and hosting configuration before it can serve this project. Do not add a CNAME file until the domain is configured and ownership verified.
 
