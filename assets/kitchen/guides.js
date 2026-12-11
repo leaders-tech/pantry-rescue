@@ -1,7 +1,23 @@
-import { extrasFor } from './pantry.js';
-
 // The artwork and the instruction advance together. Timers are optional, in seconds.
 const guides = {
+  'california-rolls': [
+    ['Cook the rice', 'lid', 'Rinse and cook short-grain rice according to its packet. Season with rice vinegar if you have it and let it cool until comfortable to touch.'],
+    ['Prepare the filling', 'california-fill', 'Cut cucumber, avocado and ready-to-eat crab sticks into long, thin strips. Cover a rolling mat with food wrap.'],
+    ['Roll rice-side out', 'california-roll', 'Lay nori on the mat and cover with a thin layer of rice. Flip it rice-side down. Lay the filling across the nori, then lift the mat and roll firmly, keeping the mat and wrap outside. Repeat with the second sheet.'],
+    ['Slice and serve', 'california-cut', 'Remove the wrap. Wet a sharp knife and slice each roll into even pieces. Serve fresh.'],
+  ],
+  'cheese-pizza': [
+    ['Shape the base', 'pizza-base', 'Heat the oven to 220°C (200°C fan), or follow the dough packet. Stretch the prepared dough into a thin circle on a lined baking tray.'],
+    ['Spread the tomato', 'pizza-sauce', 'Grate and drain the tomato. Spread it thinly over the dough, leaving a small rim.'],
+    ['Add the cheese', 'pizza-cheese', 'Tear or grate the melting cheese and scatter it evenly over the tomato.'],
+    ['Bake and slice', 'pizza-oven', 'Bake according to the dough packet, usually 12–18 minutes, until the base is cooked through and the crust is golden. Rest briefly before slicing.', 720],
+  ],
+  'apple-hand-pies': [
+    ['Soften the apple', 'apple-pan', 'Heat the oven to 200°C (180°C fan). Dice the apple finely and soften it in a pan with a splash of water for 5 minutes. Let it cool.', 300],
+    ['Fill the pastry', 'pie-fill', 'Cut the cold pastry into four squares. Spoon a little cooled apple onto one half of each square, leaving the edges clear.'],
+    ['Fold and crimp', 'pie-crimp', 'Moisten the edges with water. Fold each square into a triangle and press the edges together with a fork. Cut a small steam vent on top.'],
+    ['Bake until golden', 'pie-oven', 'Place on a lined baking tray and bake for 18–22 minutes, or as the pastry packet directs, until puffed and golden. Let the filling cool a little before eating.', 1080],
+  ],
   'nori-rolls': [
     ['Cook the sushi rice', 'lid', 'Rinse short-grain rice, then cook and rest it according to the packet. Fold in a splash of seasoned rice vinegar if available. Let it cool until comfortable to touch.'],
     ['Spread on nori', 'nori-bed', 'Lay a sheet of nori shiny side down on a clean mat or parchment. With damp fingers, spread half the rice thinly over it. Leave a narrow strip at the far edge bare.'],
@@ -46,16 +62,6 @@ const guides = {
   ],
 };
 
-export function cookingSteps(recipe, selected) {
-  const steps = guides[recipe.id].map(([title, scene, text, seconds]) => ({ title, scene, text, seconds, extras: [] }));
-  const extras = extrasFor(recipe, selected);
-  for (const item of extras) {
-    // Leafy greens need time to wilt before the eggs set.
-    const index = item.phase === 'prep' ? 0 : item.phase === 'garnish' ? 3 :
-      ({ 'tomato-eggs': 1, 'tomato-rice': 1, 'tomato-pasta': 2 }[recipe.id] ?? 3);
-    const group = steps[index].extras.find(extra => extra.instruction === item.instruction);
-    if (group) group.names.push(item.name);
-    else steps[index].extras.push({ names: [item.name], instruction: item.instruction });
-  }
-  return steps;
+export function cookingSteps(recipe) {
+  return guides[recipe.id].map(([title, scene, text, seconds]) => ({ title, scene, text, seconds }));
 }

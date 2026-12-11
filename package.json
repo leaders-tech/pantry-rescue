@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A little pantry magic: six simple recipes from the ingredients you already have.",
+  "description": "Find recipes with the ingredients you have.",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "start": "node scripts/serve.mjs",

@@ -22,3 +22,7 @@
 @media(prefers-reduced-motion:reduce){.kitchen-scene *{animation:none!important}}
 
 .roll-motion{animation:roll-maki 2s ease-in-out infinite alternate;transform-origin:225px 147px}@keyframes roll-maki{to{transform:translateY(-8px) rotate(-4deg)}}
+.dough-stretch{transform-origin:224px 146px;animation:dough-stretch 2.4s ease-in-out infinite alternate}
+@keyframes dough-stretch{from{transform:scale(.7,.82)}to{transform:scale(1.05,1)}}
+.oven-element{animation:oven-glow 2.5s ease-in-out infinite alternate}
+@keyframes oven-glow{to{stroke:#ffcf80;filter:drop-shadow(0 2px 3px #f98236)}}

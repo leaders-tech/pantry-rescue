@@ -1,9 +1,9 @@
-import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=conveyor1';
-import { extrasFor, unlockSuggestion } from './assets/kitchen/pantry.js';
-import { cookingSteps } from './assets/kitchen/guides.js?v=conveyor1';
-import { sceneArt } from './assets/kitchen/scenes.js?v=conveyor1';
+import { recipes, ingredients, ingredientName, matchRecipes } from './recipes.js?v=menu10';
+import { unlockSuggestion } from './assets/kitchen/pantry.js?v=menu10';
+import { cookingSteps } from './assets/kitchen/guides.js?v=menu10';
+import { sceneArt } from './assets/kitchen/scenes.js?v=menu10';
 
-import { mountConveyor } from './assets/kitchen/conveyor.js';
+import { mountConveyor } from './assets/kitchen/conveyor.js?v=menu10';
 
 const $ = selector => document.querySelector(selector);
 const known = new Set(ingredients.map(i => i.id));
@@ -15,33 +15,11 @@ function loadPantry() {
   } catch { return new Set(); }
 }
 const selected = loadPantry();
-const categories = [...new Set(ingredients.map(i => i.category))];
 const pantry = $('#ingredients');
-pantry.innerHTML = categories.map((name, i) => `<details ${i === 0 ? 'open' : ''}><summary>${name}<span></span></summary><div class="checklist">${ingredients.filter(item => item.category === name).map(item =>
-  `<label><input type="checkbox" value="${item.id}" ${selected.has(item.id) ? 'checked' : ''}>${item.name}</label>`).join('')}</div></details>`).join('');
-const groups = [...pantry.querySelectorAll('details')];
-let previousOpen;
-function filterPantry() {
-  const query = $('#query').value.trim().toLowerCase();
-  const only = $('#selected-only').checked;
-  const filtering = Boolean(query || only);
-  if (filtering && !previousOpen) previousOpen = groups.map(group => group.open);
-  groups.forEach((group, i) => {
-    let count = 0, visible = 0;
-    for (const label of group.querySelectorAll('label')) {
-      const owned = label.firstElementChild.checked;
-      if (owned) count++;
-      label.hidden = (only && !owned) || !label.textContent.toLowerCase().includes(query);
-      if (!label.hidden) visible++;
-    }
-    group.querySelector('summary span').textContent = String(count);
-    group.hidden = visible === 0;
-    if (filtering) group.open = visible > 0;
-    else if (previousOpen) group.open = previousOpen[i];
-  });
-  if (!filtering) previousOpen = undefined;
-  $('#no-ingredients').hidden = groups.some(group => !group.hidden);
-}
+pantry.innerHTML = ingredients.map(({ id, name, icon }) =>
+  `<label class="ingredient-tick"><input type="checkbox" value="${id}" ${selected.has(id) ? 'checked' : ''}><span aria-hidden="true">${icon}</span>${name}</label>`
+).join('');
+function focusPantry() { pantry.querySelector('input').focus(); }
 
 const photo = (recipe, lazy = false) => `<img class="food-photo" src="./assets/photos/${recipe.id}.jpg" alt="${recipe.shortName}" ${lazy ? 'loading="lazy"' : ''}>`;
 const status = recipe => recipe.ready ? '✓ Ready to cook' : 'Missing ' + recipe.missing.map(ingredientName).join(' & ').toLowerCase();
@@ -55,11 +33,9 @@ function render(announce = false) {
   $('#unlock').hidden = !unlock;
   if (unlock) $('#unlock').innerHTML = `<strong>What can I unlock?</strong> Add <b>${ingredientName(unlock[0]).toLowerCase()}</b> to make ${unlock[1].join(' and ').toLowerCase()}.`;
   $('#recipes').innerHTML = matches.map(recipe => {
-    const extras = extrasFor(recipe, selected);
-    return `<article data-recipe="${recipe.id}"><button type="button" class="card" data-open="${recipe.id}" aria-label="View recipe: ${recipe.shortName}"><div class="image-box">${photo(recipe,true)}<span class="time">${recipe.minutes} min</span></div><div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small><h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}${extras.length?' · '+extras.length+' extras':''}</span><span class="view">View recipe <span aria-hidden="true">＋</span></span></div></button></article>`;
+    return `<article data-recipe="${recipe.id}"><button type="button" class="card" data-open="${recipe.id}" aria-label="View recipe: ${recipe.shortName}"><div class="image-box">${photo(recipe,true)}<span class="time">${recipe.minutes} min</span></div><div class="card-body"><small class="status ${recipe.ready?'ready':''}">${status(recipe)}</small><h3>${recipe.shortName}</h3><span class="pair">${recipe.ingredients.map(ingredientName).join(' + ')}</span><span class="view">View recipe <span aria-hidden="true">＋</span></span></div></button></article>`;
   }).join('');
   if (announce) $('#announcement').textContent = `${selected.size} selected. ${ready} recipes ready to cook.`;
-  filterPantry();
 }
 function changed() {
   try { localStorage.setItem(storageKey, JSON.stringify([...selected])); } catch { /* Continue without storage. */ }
@@ -71,13 +47,10 @@ pantry.onchange = event => {
   else selected.delete(input.value);
   changed();
 };
-$('#query').oninput = filterPantry;
-$('#selected-only').onchange = filterPantry;
 $('#clear').onclick = () => {
   selected.clear();
   pantry.querySelectorAll('input').forEach(input => {input.checked=false;});
-  $('#query').value = ''; $('#selected-only').checked = false;
-  changed(); $('#query').focus();
+  changed(); focusPantry();
 };
 
 const dialog = $('#recipe-dialog'), content = $('#dialog-content');
@@ -97,20 +70,19 @@ function page(html, focus = true) {
   if (focus) $('#dialog-title').focus({preventScroll:true});
 }
 function overview(focus = true) {
-  const extras = extrasFor(current, selected);
-  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">${current.minutes} minutes · Serves 1–2</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p class="status">${status(current)}</p><h3>Ingredients</h3><ul>${current.amounts.map(a=>'<li>'+a+'</li>').join('')}</ul>${extras.length?`<p><b>From your pantry</b><br>${extras.map(i=>i.name).join(', ')}</p>`:''}<p class="tip">${current.tip}</p><button class="primary" data-action="start">Got it, let’s cook</button></div>`,focus);
+  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">${current.minutes} minutes · Serves 1–2</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p class="status">${status(current)}</p><h3>Ingredients</h3><ul>${current.amounts.map(a=>'<li>'+a+'</li>').join('')}</ul><p class="tip">${current.tip}</p><button class="primary" data-action="start">Got it, let’s cook</button></div>`,focus);
 }
 function showStep(index) {
   stepIndex = index;
   const step = steps[index];
-  page(`<div class="scene">${sceneArt(step.scene)}</div><div class="dialog-copy"><p class="kicker">${current.shortName} · Step ${index+1} of ${steps.length}</p><div class="progress" aria-hidden="true">${steps.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('')}</div><h2 tabindex="-1" id="dialog-title">${step.title}</h2><p>${step.text}</p>${step.extras.map(e=>`<p class="tip"><b>${e.names.join(', ')}</b><br>${e.instruction}</p>`).join('')}<div class="tools"><button class="quiet" data-action="replay">↻ Replay step</button>${step.seconds?`<button class="quiet" id="timer" data-action="timer">Start ${formatTime(step.seconds)} timer</button>`:''}</div><span id="timer-status" role="status"></span><div class="actions"><button class="quiet" data-action="back">Back</button><button class="primary" data-action="next">${index===steps.length-1?'Finish cooking':'Next step'}</button></div></div>`);
+  page(`<div class="scene">${sceneArt(step.scene)}</div><div class="dialog-copy"><p class="kicker">${current.shortName} · Step ${index+1} of ${steps.length}</p><div class="progress" aria-hidden="true">${steps.map((_,i)=>`<i class="${i<=index?'done':''}"></i>`).join('')}</div><h2 tabindex="-1" id="dialog-title">${step.title}</h2><p>${step.text}</p><div class="tools"><button class="quiet" data-action="replay">↻ Replay step</button>${step.seconds?`<button class="quiet" id="timer" data-action="timer">Start ${formatTime(step.seconds)} timer</button>`:''}</div><span id="timer-status" role="status"></span><div class="actions"><button class="quiet" data-action="back">Back</button><button class="primary" data-action="next">${index===steps.length-1?'Finish cooking':'Next step'}</button></div></div>`);
 }
 function finish() {
-  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">Ready to serve</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p>Your meal is ready. Enjoy it while it’s warm.</p><div class="actions"><button class="quiet" data-action="last">Back to last step</button><button class="primary" data-action="return">Return to pantry</button></div></div>`);
+  page(`${photo(current)}<div class="dialog-copy"><p class="kicker">Ready to serve</p><h2 tabindex="-1" id="dialog-title">${current.shortName}</h2><p>Enjoy your meal!</p><div class="actions"><button class="quiet" data-action="last">Back to last step</button><button class="primary" data-action="return">Return to pantry</button></div></div>`);
 }
 function openRecipe(id) {
   current = matchRecipes(selected).find(r=>r.id===id);
-  steps = cookingSteps(current, selected);
+  steps = cookingSteps(current);
   overview(false); dialog.showModal(); document.body.classList.add('modal-open');
 }
 $('#recipes').onclick = event => {
@@ -124,7 +96,7 @@ content.onclick = event => {
     case 'last': showStep(steps.length-1); break;
     case 'back': stepIndex ? showStep(stepIndex-1) : overview(); break;
     case 'next': stepIndex < steps.length-1 ? showStep(stepIndex+1) : finish(); break;
-    case 'return': dialog.close(); $('#query').focus(); break;
+    case 'return': dialog.close(); focusPantry(); break;
     case 'replay': content.querySelector('.scene').innerHTML = sceneArt(steps[stepIndex].scene); break;
     case 'timer':
       $('#timer-status').textContent='';

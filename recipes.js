@@ -1,4 +1,4 @@
-import { ingredients } from './assets/kitchen/pantry.js?v=conveyor1';
+import { ingredients } from './assets/kitchen/pantry.js?v=menu10';
 export { ingredients };
 
 export const recipes = [
@@ -57,6 +57,24 @@ export const recipes = [
     amounts: ['½ cup short-grain sushi rice', '2 sheets of roasted nori'],
     steps: ['Cook the short-grain rice.', 'Spread the rice on nori.', 'Roll and seal.', 'Slice and serve.'],
     tip: 'Short-grain rice holds its shape. Wet your fingers lightly before spreading it.',
+  },
+  {
+    id: 'california-rolls', shortName: 'California rolls', minutes: 45,
+    ingredients: ['rice', 'nori', 'crab', 'avocado', 'cucumber'],
+    amounts: ['½ cup short-grain sushi rice', '2 roasted nori sheets', '4 ready-to-eat imitation crab sticks', '½ avocado', '¼ cucumber'],
+    tip: 'Cover your mat with food wrap so the rice releases cleanly.',
+  },
+  {
+    id: 'cheese-pizza', shortName: 'Cheese pizza', minutes: 30,
+    ingredients: ['dough', 'tomatoes', 'cheese'],
+    amounts: ['1 small ball prepared pizza dough', '1 ripe tomato, grated and drained', '75 g mozzarella or other melting cheese'],
+    tip: 'Drain the tomato well to keep the middle of the pizza crisp.',
+  },
+  {
+    id: 'apple-hand-pies', shortName: 'Apple hand pies', minutes: 40,
+    ingredients: ['apple', 'pastry'],
+    amounts: ['1 sweet apple, finely diced', '1 small sheet ready-rolled puff pastry, thawed but cold'],
+    tip: 'Leave a clean border around the filling so the pastry seals.',
   },
 ];
 

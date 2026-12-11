@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { cookingSteps } from '../assets/kitchen/guides.js';
+import { sceneArt } from '../assets/kitchen/scenes.js';
+import { unlockSuggestion } from '../assets/kitchen/pantry.js';
+import { existsSync } from 'node:fs';
 import { ingredients, recipes, matchRecipes } from '../recipes.js';
 
 test('school brief: eggs and rice are ready; unticking rice lists only rice', () => {
@@ -11,29 +15,32 @@ test('school brief: eggs and rice are ready; unticking rice lists only rice', ()
   assert.deepEqual(missing.missing, ['rice']);
 });
 
-test('the six school meals and the bonus sushi recipe each require two distinct, selectable ingredients', () => {
-  assert.equal(recipes.length, 7);
-  assert.equal(new Set(recipes.map(r => r.id)).size, 7);
+test('all ten recipes have a photograph, matching ingredients and illustrated cooking steps', () => {
+  assert.equal(recipes.length, 10);
+  assert.equal(new Set(recipes.map(r => r.id)).size, recipes.length);
+  assert.equal(ingredients.length, 13);
+  assert.ok(ingredients.every(item => item.icon && item.name));
+  assert.deepEqual(new Set(ingredients.map(i => i.id)), new Set(recipes.flatMap(r => r.ingredients)));
   for (const recipe of recipes) {
-    assert.equal(new Set(recipe.ingredients).size, 2);
-    assert.equal(recipe.amounts.length, 2);
-    assert.ok(recipe.ingredients.every(id => ingredients.some(item => item.id === id)));
-    assert.ok(recipe.steps.length > 0);
+    assert.equal(new Set(recipe.ingredients).size, recipe.amounts.length);
+    assert.ok(existsSync(new URL('../assets/photos/' + recipe.id + '.jpg', import.meta.url)));
+    const steps = cookingSteps(recipe);
+    assert.equal(steps.length, 4);
+    for (const step of steps) {
+      assert.ok(step.title && step.text);
+      const artwork = sceneArt(step.scene);
+      assert.match(artwork, /<svg/);
+      assert.doesNotMatch(artwork, /undefined/);
+    }
   }
 });
 
-test('empty pantry shows everything missing and a full pantry makes all recipes ready', () => {
-  assert.ok(matchRecipes([]).every(r => !r.ready && r.missing.length === 2));
-  assert.equal(matchRecipes(ingredients.map(i => i.id)).filter(r => r.ready).length, 7);
-});
-
-test('all 128 pantry combinations match exactly and sort by missing count with stable ties', () => {
-  for (let mask = 0; mask < 128; mask++) {
-    const selected = ingredients.filter(item => item.category === 'Recipe essentials').filter((_, i) => mask & (1 << i)).map(item => item.id);
+test('each selection gives the exact missing ingredients and stable recipe order', () => {
+  for (let mask = 0; mask < 2 ** ingredients.length; mask++) {
+    const selected = ingredients.filter((_, i) => mask & (1 << i)).map(item => item.id);
     const matches = matchRecipes(selected);
-    assert.equal(matches.length, 7);
-    for (let i = 0; i < matches.length; i++) {
-      const recipe = matches[i];
+    assert.equal(matches.length, recipes.length);
+    for (const [i, recipe] of matches.entries()) {
       assert.deepEqual(recipe.missing, recipe.ingredients.filter(id => !selected.includes(id)));
       assert.equal(recipe.ready, recipe.missing.length === 0);
       if (i > 0) {
@@ -53,20 +60,7 @@ test('matching does not mutate recipes and ignores unknown or repeated ingredien
   assert.equal(JSON.stringify(recipes), before);
 });
 
-test('every extra belongs to a cooking step and never replaces an essential', async () => {
-  const { cookingSteps } = await import('../assets/kitchen/guides.js');
-  const { unlockSuggestion } = await import('../assets/kitchen/pantry.js');
-  const allExtras = ingredients.filter(i => i.dishes);
-  assert.ok(ingredients.length >= 60);
-  assert.equal(new Set(ingredients.map(i => i.id)).size, ingredients.length);
-  for (const extra of allExtras) {
-    const chosen = new Set([extra.id]);
-    assert.ok(matchRecipes(chosen).every(r => r.missing.length === 2));
-    for (const id of extra.dishes) {
-      const steps = cookingSteps(recipes.find(r => r.id === id), chosen);
-      assert.ok(steps.some(s => s.extras.some(e => e.names.includes(extra.name))));
-    }
-  }
+test('the unlock hint suggests the ingredient that completes the most meals', () => {
   const [id, meals] = unlockSuggestion(matchRecipes(['eggs','tomatoes']));
   assert.equal(id, 'rice');
   assert.equal(meals.length, 2);

@@ -70,17 +70,42 @@ dialog::backdrop{background:#14271d99;backdrop-filter:blur(4px)}.modal-open{over
 @media(max-width:630px){.wrap{width:calc(100% - 32px)}header{height:67px}nav{gap:13px}.brand{font-size:29px}.brand img{width:33px}.hero{grid-template-columns:1fr;padding-block:28px 22px}.intro h1{font-size:52px;line-height:.98}.intro h1 em br{display:none}.intro h1 em br:after{content:' '}.intro>p:not(.kicker){font-size:16px}.feature figcaption{padding:12px 15px}.feature strong{font-size:22px}.workbench{grid-template-columns:1fr;padding-block:24px;gap:30px}#pantry{padding:18px}.checklist{grid-template-columns:1fr 1fr}.book-head h2{font-size:35px}#recipes{gap:11px}.time,.status{font-size:11px}footer{margin-top:12px}.dialog-copy{padding:20px}.kicker{font-size:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}[data-action=replay]{display:none!important}}
 
-.conveyor {background:#fffdf5;min-width:0}
-.belt-stage {aspect-ratio:510/260;position:relative;touch-action:pan-y;user-select:none;isolation:isolate;background:radial-gradient(ellipse at 50% 80%,#dddfc7,transparent 58%),linear-gradient(155deg,#f7f5e9,#eef1df);cursor:grab}
+.menu-hero {border-bottom:1px solid var(--line);padding-block:36px 20px}
+.menu-intro {display:flex;align-items:center;justify-content:space-between;gap:24px}
+.menu-intro h1 {font-size:clamp(38px,4.7vw,72px);line-height:1.04;margin:0;text-wrap:balance}
+.menu-intro .primary {flex:none;border-radius:30px}
+.conveyor {margin:0;min-width:0}
+.belt-window {overflow:clip;padding:25px 0 6px}
+.belt-caption {display:grid;grid-template-columns:1fr auto auto;gap:20px;align-items:center;padding:0;min-height:64px}
+.plate-name {font:400 clamp(23px,2.4vw,36px)/1.1 Georgia,serif;letter-spacing:-.04em}
+#pantry h2 {font-size:clamp(23px,2.3vw,32px);margin:0}
+#ingredients {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:7px;margin:17px 0 12px}
+.ingredient-tick {display:flex;align-items:center;gap:6px;min-height:43px;padding:7px;border-radius:9px;border:1px solid var(--line);background:#fafaf3;font-size:13px;font-weight:600;line-height:1.15;cursor:pointer}
+.ingredient-tick span {font-size:17px}
+.ingredient-tick:hover,.ingredient-tick:has(:checked) {background:#e8f0df;border-color:#96ab8b}
+.ingredient-tick:has(:focus-visible) {outline:2px solid var(--green)}
+.ingredient-tick input {width:14px;height:14px}
+#selection-count {font-size:12px;color:var(--muted)}
+
+.belt-stage {aspect-ratio:760/220;width:min(100%,1500px);margin:auto;position:relative;touch-action:pan-y;user-select:none;isolation:isolate;cursor:grab}
 .belt-stage:active {cursor:grabbing}
 .belt-track,.belt-plates {position:absolute;inset:0;width:100%;height:100%}
 .belt-track {filter:drop-shadow(0 7px 5px #48361522)}
-.belt-plate {position:absolute;display:grid;place-items:center;width:22%;aspect-ratio:1.55;border:0;padding:0;background:transparent;transform:translate(-50%,-50%) scale(var(--depth));border-radius:50%;touch-action:pan-y}
+.belt-plate {position:absolute;display:grid;place-items:center;width:15.5%;aspect-ratio:1.55;border:0;padding:0;background:transparent;transform:translate(-50%,-50%) scale(var(--depth));border-radius:50%;touch-action:pan-y}
 .porcelain {display:block;width:100%;height:100%;border-radius:50%;padding:5%;background:linear-gradient(160deg,#fffef7,#e9e3ce);border:1px solid #fff9eb;box-shadow:0 3px 0 #b5af96,0 6px 6px #20281f66;transition:transform .18s,box-shadow .18s}
 .porcelain img {width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}
 .lifted .porcelain {transform:translateY(-8%) scale(1.07);box-shadow:0 3px 0 #b5af96,0 9px 8px #20281f55}
-.plate-chip {position:absolute;z-index:350;transform:translate(-50%,-100%);background:var(--ink);color:white;border-radius:20px;padding:4px 10px;font-size:12px;white-space:nowrap;pointer-events:none}
+.plate-chip {position:absolute;z-index:350;transform:translate(-50%,-100%);background:var(--ink);color:white;border-radius:20px;padding:4px 10px;font-size:12px;width:max-content;max-width:min(270px,56vw);text-align:center;line-height:1.3;pointer-events:none}
 .plate-ingredients {display:block;font-size:14px;color:var(--muted);margin-top:5px}
 .belt-controls {display:flex;align-items:center;gap:4px}.belt-controls button {border:1px solid #bcc9b4;border-radius:20px;background:#fffdf5;height:36px;min-width:34px;padding:0 8px;font-size:15px}
-.belt-foot {border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:5px 16px;gap:8px;font-size:12px;color:var(--muted)}
-@media(max-width:420px){.belt-foot{padding-inline:10px}.conveyor figcaption{padding:10px}.feature .plate-name{font-size:20px}.belt-controls button{min-width:30px;font-size:13px}}
+@media(max-width:630px){
+  .menu-hero {padding-block:24px 16px}
+  .menu-intro {align-items:start;gap:14px}
+  .menu-intro h1 {font-size:clamp(32px,7vw,43px)}
+  .menu-intro .primary {font-size:12px;min-height:36px;padding:8px 12px}
+  .belt-stage {width:max(100%,560px);left:50%;transform:translateX(-50%)}
+  .belt-window {padding-block:25px 4px}
+  .belt-caption {grid-template-columns:1fr auto;gap:8px 12px}
+  .dish-label {grid-column:1/-1;min-height:57px}
+  .belt-controls {justify-self:start}
+}

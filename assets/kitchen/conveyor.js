@@ -1,5 +1,5 @@
 // The plates and the moving seams follow the same stadium-shaped path.
-const straight = 214;
+const straight = 520;
 const radius = 71;
 const length = 2 * straight + 2 * Math.PI * radius;
 const wrap = value => ((value % length) + length) % length;
@@ -23,7 +23,7 @@ function track(distance, rail = 0) {
   }
   z += nz * rail;
   const scale = .87 + .0013 * z;
-  return { x: 255 + (x + nx * rail) * scale, y: 145 + .73 * z, scale };
+  return { x: 380 + (x + nx * rail) * scale, y: 111 + .73 * z, scale };
 }
 
 function rim(rail) {
@@ -45,7 +45,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     <path class="seams" stroke="#29483d" stroke-width="2" fill="none"/>
     <path d="${rim(-37)}" fill="#bbb59b" stroke="#dfd5ba" stroke-width="3"/>
     <path d="${rim(-37)}" transform="translate(0 -5)" fill="#e8e5ce" stroke="#ddd9bf"/>
-    <text x="255" y="146" text-anchor="middle" fill="#81856c" font-family="Georgia,serif" font-size="21" font-style="italic">pantri.</text>`;
+    <text x="380" y="112" text-anchor="middle" fill="#81856c" font-family="Georgia,serif" font-size="21" font-style="italic">pantri.</text>`;
   wheel.innerHTML = dishes.map((d,i)=>`<button type="button" class="belt-plate" aria-label="View ${d.shortName}: ${names[i]}"><span class="porcelain"><img src="./assets/photos/${d.id}.jpg" alt="" draggable="false"></span></button>`).join('');
   const plates = [...wheel.children], seams = stage.querySelector('.seams');
   const chip = stage.querySelector('.plate-chip');
@@ -62,14 +62,14 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     const shown = active ?? front;
     plates.forEach((plate,i)=>{
       const p = track(offset - i*pitch);
-      plate.style.left = (p.x/510*100)+'%';
-      plate.style.top = (p.y/260*100)+'%';
+      plate.style.left = (p.x/760*100)+'%';
+      plate.style.top = (p.y/220*100)+'%';
       plate.style.setProperty('--depth',p.scale);
       plate.style.zIndex = i === active ? 300 : Math.round(p.y);
       plate.classList.toggle('lifted', i===active);
       if (i===active) {
-        chip.style.left = Math.min(78,Math.max(22,p.x/510*100))+'%';
-        chip.style.top = ((p.y-36*p.scale-8)/260*100)+'%';
+        chip.style.left = Math.min(78,Math.max(22,p.x/760*100))+'%';
+        chip.style.top = ((p.y-36*p.scale-8)/220*100)+'%';
       }
     });
     let path='';
@@ -134,7 +134,7 @@ export function mountConveyor(root, dishes, ingredientName, openRecipe) {
     const dx=e.clientX-drag.x;
     if(!suppressed && Math.abs(dx)<6)return;
     if(!suppressed){stage.setPointerCapture(e.pointerId);suppressed=true;hovered=null;focused=null;}
-    const factor=drag.direction*510/stage.clientWidth;
+    const factor=drag.direction*760/stage.clientWidth;
     offset=drag.offset+dx*factor;
     drag.velocity=(e.clientX-drag.lastX)*factor*1000/Math.max(8,e.timeStamp-drag.time);
     drag.lastX=e.clientX;drag.time=e.timeStamp;paint();

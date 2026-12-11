@@ -1,5 +1,6 @@
 // SVG theatre shares cookware but gives each action its own food, utensil and motion.
 const shapes = {
+  apple: '<path d="m-7-5 10-2 5 7-7 6-10-4Z" fill="#ecbb74" stroke="#cf914c"/><path d="m-6-4 9-2" stroke="#c05d3a" stroke-width="2"/>',
   grain: '<ellipse rx="5" ry="2.1" fill="#fff1bc" stroke="#d8ae6b" stroke-width=".8"/>',
   tomato: '<path d="M-9 4Q-10-10 2-9L11-3Q9 9-5 9Z" fill="#dd5333" stroke="#a53b25"/><path d="M-3-4l5 2" stroke="#ffb258" stroke-width="2.3"/>',
   egg: '<path d="M-10 1Q-13-7-5-7Q-2-12 5-6Q14-5 10 4Q7 9 0 7Q-8 12-10 1Z" fill="#ffca4e" stroke="#dca438"/>',
@@ -33,11 +34,29 @@ function vessel(type, fill, contents, tool = '', heat = true) {
 }
 const simmer = '<g class="bubbles">'+[0,1,2,3,4,5,6].map(i=>`<circle cx="${166+i*18}" cy="${143+i%3*3}" r="${3+i%3}" style="--delay:-${i*.3}s"/>`).join('')+'</g>';
 const lid = '<g class="lid-motion"><path d="M137 142q85-45 174 0q-77 21-174 0Z" fill="#b4c6b8" stroke="#738e7b" stroke-width="2"/><ellipse cx="224" cy="120" rx="13" ry="5" fill="#456052"/></g>';
+const dough = '<ellipse cx="224" cy="146" rx="85" ry="25" fill="#e1ae6d" stroke="#ba834a" stroke-width="2"/><ellipse cx="224" cy="143" rx="80" ry="22" fill="#f3d9a1"/>';
+const sauce = '<ellipse cx="224" cy="143" rx="69" ry="17" fill="#c95434"/>';
+const turnover = '<path d="m157 158 130-4-70-31q-11-3-18 4Z" fill="#edbc72" stroke="#a97242" stroke-width="3"/><path d="m170 154 108-3" stroke="#bd894c" stroke-dasharray="3 4" stroke-width="4"/><path d="m207 138 8-7m8 10 8-7" stroke="#ba824c" stroke-width="3"/>';
+function oven(food) {
+  return '<rect x="98" y="46" width="250" height="148" rx="12" fill="#688274"/><rect x="109" y="56" width="228" height="22" rx="5" fill="#c9d4c6"/><circle cx="125" cy="67" r="6" fill="#536859"/><circle cx="145" cy="67" r="6" fill="#536859"/><rect x="281" y="61" width="42" height="12" rx="3" fill="#43594d"/><rect x="109" y="85" width="228" height="98" rx="7" fill="#483c33"/><path class="oven-element" d="M127 100q8-10 16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0t16 0" fill="none" stroke="#f5974c" stroke-width="4"/><path d="M123 166h201" stroke="#a8957b" stroke-width="4"/>'+food+steam;
+}
+const filling = '<g stroke-width="7" stroke-linecap="round"><path d="m166 140 113-7" stroke="#a5be60"/><path d="m169 147 112-7" stroke="#ed927d"/><path d="m176 153 111-7" stroke="#51966b"/></g>';
 function kitchen(action) {
   const pan = (fill,content,tool,heat) => vessel('pan',fill,content,tool,heat);
   const pot = (fill,content,tool,heat) => vessel('pot',fill,content,tool,heat);
   const tomatoes = pieces('tomato',19), eggs = pieces('egg',26), rice = pieces('grain',65);
   switch(action) {
+    case 'california-fill': return board+filling+knife;
+    case 'california-roll': return board+'<g class="roll-motion"><path d="m147 133 136-9 24 29-134 9Z" fill="#f2e7ce" stroke="#b3a68a" stroke-width="2"/><path d="m155 134 125-7 17 20-124 8Z" fill="#395344"/>'+filling+'<path d="m164 150 131-9 7 11-128 10Z" fill="#faf1df"/></g>';
+    case 'california-cut': return board+[0,1,2,3].map(i=>`<g transform="translate(${162+i*37} ${151-i*2})"><path d="M-15-1v9q15 12 30 0V0Z" fill="#e8dcc0"/><ellipse rx="15" ry="9" fill="#f7edd6" stroke="#c7bca0"/><ellipse rx="9" ry="5" fill="#46634a"/><circle cx="-3" cy="0" r="3" fill="#f09b84"/><circle cx="3" cy="0" r="3" fill="#aecb66"/></g>`).join('')+knife;
+    case 'pizza-base': return board+'<g class="dough-stretch">'+dough+'</g>';
+    case 'pizza-sauce': return board+dough+sauce+spoon;
+    case 'pizza-cheese': return board+dough+sauce+pieces('cheese',29,'rain');
+    case 'pizza-oven': return oven(dough+sauce+pieces('cheese',30));
+    case 'apple-pan': return pan('#dfa759',pieces('apple',26,'bob'),spoon)+steam;
+    case 'pie-fill': return board+'<path d="m147 139 126-9 32 28-126 11Z" fill="#edd6a6" stroke="#ba975c"/><g transform="translate(89 63) scale(.55)">'+pieces('apple',22,'rain')+'</g>'+spoon;
+    case 'pie-crimp': return board+turnover+fork;
+    case 'pie-oven': return oven('<g transform="translate(37 34) scale(.78)">'+turnover+'</g><g transform="translate(128 42) scale(.67)">'+turnover+'</g>');
     case 'nori-bed':
       return board+'<path d="m153 136 120-7 32 27-128 8Z" fill="#334a3d"/>'+pieces('grain',42,'rain');
     case 'nori-roll':
